@@ -8,8 +8,8 @@ from typing import Dict, List
 
 from . import TOOL_NAME, __version__
 from .banner import BANNER_ART
-from .findings import (Finding, counts, grade, risk_score,
-                       sort_findings, SEVERITY_ORDER)
+from .findings import (Finding, confidence_counts, counts, grade, risk_score,
+                       sort_findings, tier_counts, SEVERITY_ORDER)
 from .logo import square_icon_svg
 
 DISCLAIMER = (
@@ -26,6 +26,7 @@ def build_result(target, findings: List[Finding], modules: List[dict],
     findings = sort_findings(findings)
     score = risk_score(findings)
     return {
+        "schema": "wms/report/2",
         "tool": TOOL_NAME,
         "version": __version__,
         "author": "mrdineshpathro",
@@ -40,6 +41,14 @@ def build_result(target, findings: List[Finding], modules: List[dict],
         "risk_score": score,
         "grade": grade(score),
         "summary": counts(findings),
+        "confidence_summary": confidence_counts(findings),
+        "tier_summary": tier_counts(findings),
+        "scope": meta.get("scope"),
+        "suppression": meta.get("suppression"),
+        "baseline": meta.get("baseline"),
+        "edge": meta.get("edge"),
+        "profile": meta.get("profile"),
+        "evidence_dir": meta.get("evidence_dir"),
         "stats": meta.get("stats", {}),
         "duration_seconds": round(meta.get("duration", 0.0), 2),
         "modules": modules,
@@ -83,6 +92,13 @@ def to_text(result: Dict, color: bool = False) -> str:
     lines.append(f"Risk score      : {result['risk_score']}/100  (grade {result['grade']})")
     if result.get("db"):
         lines.append(f"Stored in       : {result['db']} (scan_id={result.get('scan_id')})")
+    edge = result.get("edge") or {}
+    if edge.get("detected"):
+        lines.append(f"Edge/stack      : {', '.join(edge['detected'])}")
+    baseline = result.get("baseline") or {}
+    if baseline.get("baseline"):
+        lines.append(f"Baseline        : {baseline['new']} new, {baseline['known']} known, "
+                     f"{baseline['fixed']} fixed vs {os.path.basename(str(baseline['baseline']))}")
     lines.append("")
     lines.append("SUMMARY BY SEVERITY")
     lines.append("-" * 74)
@@ -90,6 +106,13 @@ def to_text(result: Dict, color: bool = False) -> str:
         lines.append(f"  {_SEV_LABEL[sev]} {result['summary'].get(sev, 0):>4}")
     total = len(result["findings"])
     lines.append(f"  TOTAL FINDINGS {total:>46}")
+    conf = result.get("confidence_summary") or {}
+    if conf:
+        lines.append(f"  confidence: {conf.get('certain', 0)} certain / "
+                     f"{conf.get('firm', 0)} firm / {conf.get('tentative', 0)} tentative")
+    suppressed = [f for f in result["findings"] if f.get("suppressed")]
+    if suppressed:
+        lines.append(f"  suppressed : {len(suppressed)} finding(s) hidden by policy")
     lines.append("")
 
     lines.append("MODULES")
@@ -112,7 +135,9 @@ def to_text(result: Dict, color: bool = False) -> str:
             sev = f["severity"]
             head = f"{_SEV_LABEL.get(sev, '[INFO]')} {i}. {f['title']}"
             lines.append(c(sev_color.get(sev, ""), head))
-            lines.append(f"     id       : {f['id']}  ({f['category']}, module {f['module']})")
+            flag = " [NEW]" if f.get("new_finding") and result.get("baseline", {}).get("baseline") else ""
+            lines.append(c(BOLD, f"     id       : {f['id']}  ({f['category']}, module {f['module']})"
+                                f"  confidence={f.get('confidence', 'firm')} tier={f.get('tier', 'A')}{flag}"))
             lines.append(f"     url      : {f['url']}")
             if f.get("evidence"):
                 lines.append(f"     evidence : {f['evidence']}")
@@ -122,6 +147,18 @@ def to_text(result: Dict, color: bool = False) -> str:
                 lines.append(f"     ref      : {f['reference']}")
             if f.get("cwe") or f.get("cvss"):
                 lines.append(f"     cwe/cvss : {f.get('cwe') or '-'} / {f.get('cvss') or '-'}")
+            if f.get("hint"):
+                lines.append(f"     hint     : {f['hint']}")
+            if f.get("suppressed"):
+                lines.append(c(YELLOW, f"     SUPPRESSED: {f.get('suppression_reason', '')}"))
+            lines.append("")
+        hidden = [f for f in result["findings"] if f.get("suppressed")]
+        if hidden:
+            lines.append("SUPPRESSED BY POLICY (excluded from the score)")
+            lines.append("-" * 74)
+            for f in hidden:
+                lines.append(f"  [HIDDEN] {f['id']}  {f['title']}")
+                lines.append(f"           reason: {f.get('suppression_reason', '')}")
             lines.append("")
     else:
         lines.append(c(GREEN, "No findings. The tested configuration looks clean."))
@@ -153,12 +190,16 @@ def to_html(result: Dict) -> str:
     cards = []
     for f in result["findings"]:
         cards.append(f"""
-      <article class="card" data-sev="{e(f['severity'])}">
+      <article class="card" data-sev="{e(f['severity'])}"{' style="opacity:.55"' if f.get('suppressed') else ''}>
         <header>
           {sev_badge(f['severity'])}
           <h3>{e(f['title'])}</h3>
+          <span class="chip conf-{e(f.get('confidence', 'firm'))}">{e(f.get('confidence', 'firm'))}</span>
+          <span class="chip">tier {e(f.get('tier', 'A'))}</span>
           <span class="chip">{e(f['category'])}</span>
           <span class="chip">{e(f['module'])}</span>
+          {'<span class="chip new">NEW</span>' if f.get('new_finding') and result.get('baseline', {}).get('baseline') else ''}
+          {'<span class="chip supp">suppressed</span>' if f.get('suppressed') else ''}
         </header>
         <p class="url">{e(f['url'])}</p>
         <dl>
@@ -166,6 +207,9 @@ def to_html(result: Dict) -> str:
           <dt>Remediation</dt><dd>{e(f['remediation'])}</dd>
           {f'<dt>Reference</dt><dd><a href="{e(f["reference"])}" rel="noreferrer noopener" target="_blank">{e(f["reference"])}</a></dd>' if f.get('reference') else ''}
           <dt>Identifiers</dt><dd>{e(f.get('cwe') or '-')} &middot; CVSS {e(str(f.get('cvss') or '-'))}</dd>
+          {f'<dt>Why {e(f.get("confidence", ""))}</dt><dd>{e(f["hint"])}</dd>' if f.get('hint') else ''}
+          {f'<dt>Suppressed</dt><dd>{e(f.get("suppression_reason", ""))}</dd>' if f.get('suppressed') else ''}
+          {f'<dt>Evidence bundle</dt><dd><code>{e(f["evidence_id"])}</code></dd>' if f.get('evidence_id') else ''}
         </dl>
       </article>""")
 
@@ -224,6 +268,11 @@ def to_html(result: Dict) -> str:
                color:var(--muted); margin:0 0 10px; }}
   .score {{ font-size:2.6rem; font-weight:800; line-height:1; color:{score_color}; }}
   .grade {{ font-size:.95rem; color:var(--muted); }}
+  .chip.conf-certain {{ color:#00ff9c; border-color:#00ff9c55; }}
+  .chip.conf-firm {{ color:#00d4ff; border-color:#00d4ff55; }}
+  .chip.conf-tentative {{ color:#ffc857; border-color:#ffc85755; }}
+  .chip.new {{ color:#0b0f14; background:#00ff9c; border-color:#00ff9c; font-weight:700; }}
+  .chip.supp {{ color:#ffc857; border-color:#ffc85755; }}
   .bar-row {{ display:flex; align-items:center; gap:10px; margin:6px 0; font-size:.85rem; }}
   .bar-label {{ width:70px; color:var(--muted); text-transform:capitalize; }}
   .bar-track {{ flex:1; height:9px; background:#0b1727; border-radius:6px; overflow:hidden; }}
@@ -290,6 +339,9 @@ def to_html(result: Dict) -> str:
       <div class="score" style="color:var(--cyan)">{len(result['findings'])}</div>
       <div class="grade">{summary.get('critical',0)} critical &middot;
         {summary.get('high',0)} high &middot; {summary.get('medium',0)} medium</div>
+      <div class="grade">{result.get('confidence_summary', {}).get('certain',0)} certain &middot;
+        {result.get('confidence_summary', {}).get('firm',0)} firm &middot;
+        {result.get('confidence_summary', {}).get('tentative',0)} tentative</div>
     </div>
     <div class="panel"><h2>Scan</h2>
       <div class="grade">

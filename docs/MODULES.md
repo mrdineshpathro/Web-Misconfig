@@ -201,3 +201,46 @@ ModuleSpec(
    writes its binary to `build/` — `runner._binary_path()` looks there first.
 4. Run `python3 main.py --list-modules` (it must show `READY`) and
    `./tests/check_modules.sh live` to validate the contract.
+
+---
+
+## v2: optional finding fields
+
+Two extra fields are accepted (both optional) and one is computed:
+
+| Field | Type | Meaning |
+|:--|:--|:--|
+| `confidence` | `certain` · `firm` · `tentative` | how strongly the observation is proven. Omit it and the core assigns one from the check family (`COOKIE-*`, `ERROR-*`, `BANNER-*`, `CTYPE-*` → `certain`; absence-claims such as `HDR-*` → `firm`; timing/soft-404 → `tentative`). Behind a detected CDN/WAF, header findings are downgraded to `tentative` regardless. |
+| `tier` | `A` · `B` · `C` | safety tier. Default `A`. A module that probes methods or enumerates beyond the page must declare `B` so it is only run when `--active` is passed. |
+| `hint` | string | one line explaining the confidence, printed by `--explain` and shown in the report. |
+
+```json
+{
+  "id": "MY-CHECK-1",
+  "title": "Something looks wrong",
+  "severity": "medium",
+  "category": "headers",
+  "url": "https://example.com/",
+  "evidence": "what was observed",
+  "remediation": "how to fix it",
+  "reference": "https://owasp.org/...",
+  "cwe": "CWE-693",
+  "cvss": 5.3,
+  "confidence": "firm",
+  "tier": "A",
+  "hint": "header absent in a single response"
+}
+```
+
+**Contract rules that v2 did not change**
+
+* stdout carries exactly one JSON object — nothing else (logs go to stderr).
+* unknown severities collapse to `info`; a missing `id` or `title` drops the finding.
+* findings are de-duplicated by `id + url`, merging evidence and upgrading
+  confidence when two modules agree (`[confirmed by <module>]`).
+* a non-zero exit, a timeout or unparsable output becomes a **warning**, never
+  a fatal error.
+
+**Adding a check to the catalogue.** Any new id must appear in
+`rules/catalogue.json`; run `make catalogue` (and `python3 tools/build_catalogue.py
+--check` in CI will fail if you forget).

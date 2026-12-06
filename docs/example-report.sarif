@@ -1,0 +1,952 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "wms/demo.corp.example"
+      },
+      "properties": {
+        "grade": "F",
+        "riskScore": 81,
+        "target": "https://demo.corp.example/"
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cookie 'session' is set over HTTPS without the Secure flag. \u2014 Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-614",
+            "module": "python-core",
+            "severity": "high",
+            "tier": "A"
+          },
+          "ruleId": "COOKIE-NO-SECURE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Server advertises DELETE in Allow \u2014 OPTIONS returned Allow:"
+          },
+          "properties": {
+            "confidence": "tentative",
+            "cwe": "CWE-650",
+            "module": "python-core",
+            "severity": "high",
+            "tier": "B"
+          },
+          "ruleId": "METHOD-DELETE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Server advertises PUT in Allow \u2014 OPTIONS returned Allow:"
+          },
+          "properties": {
+            "confidence": "tentative",
+            "cwe": "CWE-650",
+            "module": "python-core",
+            "severity": "high",
+            "tier": "B"
+          },
+          "ruleId": "METHOD-PUT"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cookie 'session' is readable from JavaScript (no HttpOnly). \u2014 Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-1004",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "COOKIE-NO-HTTPONLY"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cookie 'session' has no SameSite attribute. \u2014 Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-1275",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "COOKIE-NO-SAMESITE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/images/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Directory listing is enabled \u2014 Apache auto-index page returned HTTP 200 and lists files (signature: 'Index of /')."
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-548",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "DIR-LISTING"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Content-Security-Policy header \u2014 Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "HDR-CSP"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Strict-Transport-Security (HSTS) header \u2014 Response 200 has no 'strict-transport-security' header. Without HSTS the first request can be downgraded to plain HTTP and the session hijacked by a network attacker."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-319",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "HDR-HSTS"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Server advertises PATCH in Allow \u2014 OPTIONS returned Allow:"
+          },
+          "properties": {
+            "confidence": "tentative",
+            "cwe": "CWE-650",
+            "module": "python-core",
+            "severity": "medium",
+            "tier": "B"
+          },
+          "ruleId": "METHOD-PATCH"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Verbose server header reveals software version \u2014 server: Apache/2.4.49 (Debian)"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-200",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "BANNER-SERVER"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Verbose x-powered-by header reveals software version \u2014 x-powered-by: PHP/7.4.3"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-200",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "BANNER-X-POWERED-BY"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "HTML response declares no charset \u2014 Content-Type: text/html"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-436",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "CTYPE-NO-CHARSET"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Authenticated-looking response has no Cache-Control \u2014 / returns set-cookie/auth content with no Cache-Control, so a shared proxy may cache it."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-525",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "CACHE-NO-CONTROL"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "CORS response does not Vary on Origin \u2014 A dynamic Access-Control-Allow-Origin without Vary: Origin can be cached and replayed to another origin."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-525",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "CACHE-VARY-ORIGIN"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Cross-Origin-Opener-Policy (COOP) \u2014 Response 200 has no 'cross-origin-opener-policy'. COOP isolates the browsing context so a hostile page cannot reach into yours through window.opener (XS-Leaks, Spectre mitigations)."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "HDR-COOP"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Cross-Origin-Resource-Policy (CORP) \u2014 Response 200 has no 'cross-origin-resource-policy'. Without CORP your responses can be embedded cross-origin, which enables cross-site leaks and resource abuse."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "HDR-CORP"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Referrer-Policy header \u2014 Response 200 has no 'referrer-policy' header. Full URLs (including tokens in query strings) leak to third parties through the Referer header."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-200",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "HDR-REFERRER"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing X-Content-Type-Options: nosniff \u2014 Response 200 has no 'x-content-type-options' header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "HDR-XCTO"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing X-Frame-Options header \u2014 Response 200 has no 'x-frame-options' header. The page can be framed by a third party, enabling clickjacking."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-1021",
+            "module": "python-core",
+            "severity": "low",
+            "tier": "A"
+          },
+          "ruleId": "HDR-XFO"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Cross-Origin-Embedder-Policy (COEP) \u2014 Response 200 has no 'cross-origin-embedder-policy'. COEP is required for cross-origin isolation. It is only needed for pages that use SharedArrayBuffer or high-resolution timers."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "info",
+            "tier": "A"
+          },
+          "ruleId": "HDR-COEP"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Missing Permissions-Policy header \u2014 Response 200 has no 'permissions-policy' header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content."
+          },
+          "properties": {
+            "confidence": "firm",
+            "cwe": "CWE-693",
+            "module": "python-core",
+            "severity": "info",
+            "tier": "A"
+          },
+          "ruleId": "HDR-PERMISSIONS"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/mrdineshpathro/Web-Misconfig",
+          "name": "WebMisconfigurationScanner",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By."
+              },
+              "helpUri": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+              "id": "BANNER-SERVER",
+              "name": "BANNER-SERVER",
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "banner",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Verbose server header reveals software version"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By."
+              },
+              "helpUri": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+              "id": "BANNER-X-POWERED-BY",
+              "name": "BANNER-X-POWERED-BY",
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "banner",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Verbose x-powered-by header reveals software version"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send Cache-Control: no-store (or private, max-age=0) on authenticated responses."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "CACHE-NO-CONTROL",
+              "name": "CACHE-NO-CONTROL",
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "cache",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Authenticated-looking response has no Cache-Control"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Add Vary: Origin to every CORS response."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "CACHE-VARY-ORIGIN",
+              "name": "CACHE-VARY-ORIGIN",
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "cache",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "CORS response does not Vary on Origin"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Add HttpOnly so XSS cannot steal the session cookie."
+              },
+              "helpUri": "https://owasp.org/www-answer/owasp-top-10-2021/",
+              "id": "COOKIE-NO-HTTPONLY",
+              "name": "COOKIE-NO-HTTPONLY",
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "cookies",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Cookie 'session' is readable from JavaScript (no HttpOnly)."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Add SameSite=Lax (or Strict) to limit cross-site sending."
+              },
+              "helpUri": "https://owasp.org/www-answer/owasp-top-10-2021/",
+              "id": "COOKIE-NO-SAMESITE",
+              "name": "COOKIE-NO-SAMESITE",
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "cookies",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Cookie 'session' has no SameSite attribute."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Add the Secure attribute so the cookie is never sent over plain HTTP."
+              },
+              "helpUri": "https://owasp.org/www-answer/owasp-top-10-2021/",
+              "id": "COOKIE-NO-SECURE",
+              "name": "COOKIE-NO-SECURE",
+              "properties": {
+                "security-severity": "6.1",
+                "tags": [
+                  "cookies",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Cookie 'session' is set over HTTPS without the Secure flag."
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send 'text/html; charset=utf-8' to avoid encoding-based XSS."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "CTYPE-NO-CHARSET",
+              "name": "CTYPE-NO-CHARSET",
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "content",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "HTML response declares no charset"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Disable auto-indexing: nginx 'autoindex off;', Apache 'Options -Indexes', IIS 'Directory Browsing: disabled'."
+              },
+              "helpUri": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+              "id": "DIR-LISTING",
+              "name": "DIR-LISTING",
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "exposure",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Directory listing is enabled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Cross-Origin-Embedder-Policy: require-corp (only if you need isolation)"
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "HDR-COEP",
+              "name": "HDR-COEP",
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Cross-Origin-Embedder-Policy (COEP)"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Cross-Origin-Opener-Policy: same-origin"
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "HDR-COOP",
+              "name": "HDR-COOP",
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Cross-Origin-Opener-Policy (COOP)"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Cross-Origin-Resource-Policy: same-origin (or same-site)"
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "HDR-CORP",
+              "name": "HDR-CORP",
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Cross-Origin-Resource-Policy (CORP)"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Send a Content-Security-Policy such as default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'. Deploy in report-only mode first."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/#content-security-policy",
+              "id": "HDR-CSP",
+              "name": "HDR-CSP",
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Content-Security-Policy header"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Send Strict-Transport-Security: max-age=31536000; includeSubDomains; preload on every HTTPS response."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/#strict-transport-security",
+              "id": "HDR-HSTS",
+              "name": "HDR-HSTS",
+              "properties": {
+                "security-severity": "4.8",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Strict-Transport-Security (HSTS) header"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()."
+              },
+              "helpUri": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy",
+              "id": "HDR-PERMISSIONS",
+              "name": "HDR-PERMISSIONS",
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Permissions-Policy header"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send Referrer-Policy: strict-origin-when-cross-origin."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/#referrer-policy",
+              "id": "HDR-REFERRER",
+              "name": "HDR-REFERRER",
+              "properties": {
+                "security-severity": "3.1",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing Referrer-Policy header"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send X-Content-Type-Options: nosniff."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/#x-content-type-options",
+              "id": "HDR-XCTO",
+              "name": "HDR-XCTO",
+              "properties": {
+                "security-severity": "3.7",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing X-Content-Type-Options: nosniff"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/#x-frame-options",
+              "id": "HDR-XFO",
+              "name": "HDR-XFO",
+              "properties": {
+                "security-severity": "4.3",
+                "tags": [
+                  "headers",
+                  "firm"
+                ]
+              },
+              "shortDescription": {
+                "text": "Missing X-Frame-Options header"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "METHOD-DELETE",
+              "name": "METHOD-DELETE",
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "methods",
+                  "tentative"
+                ]
+              },
+              "shortDescription": {
+                "text": "Server advertises DELETE in Allow"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "METHOD-PATCH",
+              "name": "METHOD-PATCH",
+              "properties": {
+                "security-severity": "5.3",
+                "tags": [
+                  "methods",
+                  "tentative"
+                ]
+              },
+              "shortDescription": {
+                "text": "Server advertises PATCH in Allow"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable."
+              },
+              "helpUri": "https://owasp.org/www-project-secure-headers/",
+              "id": "METHOD-PUT",
+              "name": "METHOD-PUT",
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "methods",
+                  "tentative"
+                ]
+              },
+              "shortDescription": {
+                "text": "Server advertises PUT in Allow"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0",
+          "version": "2.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

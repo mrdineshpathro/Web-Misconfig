@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "properties": {
+    "assertion": {
+      "type": "string"
+    },
+    "finding": {
+      "required": [
+        "id",
+        "url",
+        "severity"
+      ],
+      "type": "object"
+    },
+    "replay": {
+      "pattern": "^curl ",
+      "type": "string"
+    },
+    "request": {
+      "required": [
+        "method",
+        "url"
+      ],
+      "type": "object"
+    },
+    "response": {
+      "required": [
+        "status",
+        "headers"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "wms/evidence/1"
+    }
+  },
+  "required": [
+    "schema",
+    "finding",
+    "request",
+    "response",
+    "assertion"
+  ],
+  "title": "WebMisconfigurationScanner evidence bundle v1",
+  "type": "object"
+}

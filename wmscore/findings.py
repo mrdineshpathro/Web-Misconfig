@@ -13,7 +13,12 @@ Every module returns findings in this shape (JSON compatible):
       "reference": "https://owasp.org/...",
       "module": "python-headers",      # which module produced it
       "cwe": "CWE-693",
-      "cvss": 5.3
+      "cvss": 5.3,
+      "confidence": "firm",            # v2: certain | firm | tentative
+      "tier": "A",                     # v2: A passive | B active | C third-party
+      "hint": "",                      # v2: why the confidence is what it is
+      "evidence_id": null,             # v2: link into the evidence bundle
+      "suppressed": false              # v2: matched a suppression rule
     }
 """
 
@@ -21,6 +26,15 @@ from dataclasses import dataclass, field, asdict
 from typing import Any, Dict, List, Optional
 
 SEVERITY_ORDER = ["info", "low", "medium", "high", "critical"]
+
+# v2 safety tiers (docs/ROADMAP-v2.md §2). A = passive and always on,
+# B = active probes (needs --active), C = third-party lookups (needs --authz-file).
+TIERS = ["A", "B", "C"]
+
+# v2 confidence ladder. A finding that cannot be re-proved should never be
+# reported as "certain" - that is what separates an audit from a guess.
+CONFIDENCE_ORDER = ["tentative", "firm", "certain"]
+CONFIDENCE_WEIGHT = {"certain": 1.0, "firm": 0.75, "tentative": 0.4}
 
 # Numeric weights used for the overall risk score (0-100).
 SEVERITY_WEIGHT = {
@@ -54,10 +68,21 @@ class Finding:
     module: str = "python"
     cwe: str = ""
     cvss: Optional[float] = None
+    # ---- v2 ----
+    confidence: str = "firm"
+    tier: str = "A"
+    hint: str = ""
+    evidence_id: Optional[str] = None
+    suppressed: bool = False
+    suppression_reason: str = ""
 
     def __post_init__(self):
         sev = (self.severity or "info").lower()
         self.severity = sev if sev in SEVERITY_ORDER else "info"
+        conf = (self.confidence or "firm").lower()
+        self.confidence = conf if conf in CONFIDENCE_ORDER else "firm"
+        tier = (self.tier or "A").upper()
+        self.tier = tier if tier in TIERS else "A"
         self.evidence = _clip(self.evidence, 900)
         self.title = _clip(self.title, 300)
 
@@ -100,6 +125,9 @@ def normalize(raw: Dict[str, Any], default_module: str = "python",
         module=str(raw.get("module") or default_module),
         cwe=str(raw.get("cwe", "")),
         cvss=_as_float(raw.get("cvss")),
+        confidence=str(raw.get("confidence", "firm")),
+        tier=str(raw.get("tier", "A")),
+        hint=str(raw.get("hint", "")),
     )
 
 
@@ -121,23 +149,73 @@ def _as_float(value) -> Optional[float]:
 
 
 def dedupe(findings: List[Finding]) -> List[Finding]:
-    seen = {}
+    """Collapse identical (id, url) findings.
+
+    When two modules report the same check, the merged finding keeps the higher
+    confidence and appends the other module's evidence, so cross-checks
+    (e.g. python-core + pwsh + C++) make a finding *stronger* instead of
+    producing duplicates.
+    """
+    merged: Dict[str, Finding] = {}
     for f in findings:
-        seen.setdefault(f.key, f)
-    return list(seen.values())
+        other = merged.get(f.key)
+        if other is None:
+            merged[f.key] = f
+            continue
+        if CONFIDENCE_ORDER.index(f.confidence) > CONFIDENCE_ORDER.index(other.confidence):
+            other.confidence = f.confidence
+            other.hint = f.hint or other.hint
+        if f.module != other.module and f.module not in other.evidence:
+            other.evidence = (other.evidence + f" [confirmed by {f.module}]")[:900]
+        if (f.cvss or 0) > (other.cvss or 0):
+            other.cvss = f.cvss
+    return list(merged.values())
 
 
 def sort_findings(findings: List[Finding]) -> List[Finding]:
+    """Stable, total ordering (v2 feature 1).
+
+    Severity desc, then confidence desc, then category, id, url and title - so
+    two runs over the same target produce byte-identical reports.
+    """
     return sorted(
         findings,
-        key=lambda f: (-SEVERITY_ORDER.index(f.severity), f.category, f.title),
+        key=lambda f: (
+            -SEVERITY_ORDER.index(f.severity),
+            -CONFIDENCE_ORDER.index(f.confidence),
+            f.category,
+            f.id,
+            f.url,
+            f.title,
+        ),
     )
 
 
 def counts(findings: List[Finding]) -> Dict[str, int]:
+    """Severity histogram. Suppressed findings are excluded (v2)."""
     out = {sev: 0 for sev in reversed(SEVERITY_ORDER)}
     for f in findings:
+        if f.suppressed:
+            continue
         out[f.severity] = out.get(f.severity, 0) + 1
+    return out
+
+
+def confidence_counts(findings: List[Finding]) -> Dict[str, int]:
+    out = {c: 0 for c in reversed(CONFIDENCE_ORDER)}
+    for f in findings:
+        if f.suppressed:
+            continue
+        out[f.confidence] = out.get(f.confidence, 0) + 1
+    return out
+
+
+def tier_counts(findings: List[Finding]) -> Dict[str, int]:
+    out = {t: 0 for t in TIERS}
+    for f in findings:
+        if f.suppressed:
+            continue
+        out[f.tier] = out.get(f.tier, 0) + 1
     return out
 
 
@@ -145,9 +223,15 @@ def risk_score(findings: List[Finding]) -> int:
     """0-100 score: 0 = clean, 100 = everything critical.
 
     Weighted sum with diminishing returns so a long list of low findings does
-    not look worse than a single critical one.
+    not look worse than a single critical one. v2 weights each finding by its
+    confidence and ignores suppressed ones, so a "tentative" soft-404 guess
+    cannot inflate the score.
     """
-    total = sum(SEVERITY_WEIGHT.get(f.severity, 0) for f in findings)
+    active = [f for f in findings if not f.suppressed]
+    total = sum(
+        SEVERITY_WEIGHT.get(f.severity, 0) * CONFIDENCE_WEIGHT.get(f.confidence, 1.0)
+        for f in active
+    )
     if total <= 0:
         return 0
     # saturating curve: score = 100 * (1 - e^(-total/60))

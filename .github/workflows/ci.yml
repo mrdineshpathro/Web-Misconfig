@@ -67,6 +67,110 @@ jobs:
           PY
 
   # ---------------------------------------------------------------------------
+  # v2 contract: catalogue, schemas and the example report must never drift.
+  # ---------------------------------------------------------------------------
+  v2-contract:
+    name: v2 contract (catalogue, schemas, formats)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check catalogue is regenerated
+        run: python3 tools/build_catalogue.py --check
+
+      - name: Check schemas match the code
+        run: |
+          python3 -c "from wmscore import schemas; schemas.write_all('/tmp/schemas')"
+          diff -u schemas/report-v2.json /tmp/schemas/report-v2.json
+          diff -u schemas/evidence-v1.json /tmp/schemas/evidence-v1.json
+          diff -u schemas/finding-v2.json /tmp/schemas/finding-v2.json
+
+      - name: Every format renders for the mock target
+        run: |
+          python tests/mock_server.py --port 8080 --no-https &
+          sleep 2
+          for fmt in json sarif csv markdown; do
+            python main.py -u http://127.0.0.1:8080 --allow-private \
+              --i-have-permission --timeout 5 --quiet --no-db \
+              --format "$fmt" > "/tmp/report.$fmt" 2>/tmp/report.err
+            test -s "/tmp/report.$fmt"
+          done
+          python - <<'PY'
+          import json
+          report = json.load(open('/tmp/report.json'))
+          sarif = json.load(open('/tmp/report.sarif'))
+          assert report['schema'] == 'wms/report/2'
+          assert report['findings'], 'expected findings'
+          assert all('confidence' in f and 'tier' in f for f in report['findings'])
+          assert sarif['version'] == '2.1.0'
+          assert sarif['runs'][0]['results']
+          print('formats ok:', len(report['findings']), 'findings,',
+                len(sarif['runs'][0]['results']), 'sarif results')
+          PY
+          head -3 /tmp/report.csv
+          head -5 /tmp/report.markdown
+
+      - name: Suppression, baseline, scope and evidence round-trip
+        run: |
+          python tests/mock_server.py --port 8080 --no-https &
+          sleep 2
+          python main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission \
+            --timeout 5 --quiet --no-db -o /tmp/base.json --format json
+          cat > /tmp/suppress.yml <<'YML'
+          version: 1
+          rules:
+            - id: HDR-CSP
+              reason: "CI fixture"
+              expires: 2099-01-01
+          YML
+          # a bad flag must fail loudly, not silently scan
+          if python main.py -u http://127.0.0.1:8080 --allow-private \
+              --i-have-permission --no-such-flag 2>/dev/null; then
+            echo "unknown flags must exit non-zero" >&2; exit 1
+          fi
+          python main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission \
+            --timeout 5 --quiet --no-db --suppress /tmp/suppress.yml \
+            --baseline /tmp/base.json --evidence /tmp/ev \
+            -o /tmp/v2.json --format json
+          python - <<'PY'
+          import json, os, glob
+          report = json.load(open('/tmp/v2.json'))
+          suppressed = [f for f in report['findings'] if f['suppressed']]
+          assert len(suppressed) == 1, suppressed
+          assert suppressed[0]['suppression_reason'].startswith('CI fixture')
+          assert report['baseline']['known'] >= 1
+          assert report['scope']['entries'] == ['http://127.0.0.1:8080/']
+          bundles = [p for p in glob.glob('/tmp/ev/*.json') if not p.endswith('index.json')]
+          assert bundles, 'no evidence bundles written'
+          index = json.load(open('/tmp/ev/index.json'))
+          assert index['schema'] == 'wms/evidence/1'
+          assert len(index['bundles']) == len(bundles)
+          print('v2 round-trip ok:', len(bundles), 'bundles,',
+                len(suppressed), 'suppressed')
+          PY
+
+      - name: Batch mode via profile
+        run: |
+          python tests/mock_server.py --port 8080 --no-https &
+          sleep 2
+          cat > /tmp/wms.yml <<'YML'
+          version: 1
+          name: ci
+          defaults:
+            timeout: 5
+            output: /tmp/batch/{host}.json
+          targets:
+            - http://127.0.0.1:8080
+            - http://127.0.0.1:8080/images/
+          YML
+          python main.py --profile /tmp/wms.yml --allow-private \
+            --i-have-permission --progress plain
+          test -s /tmp/batch/127.0.0.1.json
+
+  # ---------------------------------------------------------------------------
   # Native modules: verifies the Go, Rust, NASM and C/C++ sources compile and
   # obey the JSON contract.
   # ---------------------------------------------------------------------------

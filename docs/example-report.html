@@ -26,6 +26,11 @@
                color:var(--muted); margin:0 0 10px; }
   .score { font-size:2.6rem; font-weight:800; line-height:1; color:#ff3b5c; }
   .grade { font-size:.95rem; color:var(--muted); }
+  .chip.conf-certain { color:#00ff9c; border-color:#00ff9c55; }
+  .chip.conf-firm { color:#00d4ff; border-color:#00d4ff55; }
+  .chip.conf-tentative { color:#ffc857; border-color:#ffc85755; }
+  .chip.new { color:#0b0f14; background:#00ff9c; border-color:#00ff9c; font-weight:700; }
+  .chip.supp { color:#ffc857; border-color:#ffc85755; }
   .bar-row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:.85rem; }
   .bar-label { width:70px; color:var(--muted); text-transform:capitalize; }
   .bar-track { flex:1; height:9px; background:#0b1727; border-radius:6px; overflow:hidden; }
@@ -111,7 +116,7 @@
       <h1>Web Misconfiguration Scanner &mdash; Report</h1>
       <div class="sub">
         Target <strong>https://demo.corp.example/</strong><br>
-        Generated 2026-12-06T09:12:49Z &middot; v1.0.0<br>
+        Generated 2026-01-14T09:12:04Z &middot; v2.0.0<br>
         by <a href="https://github.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">mrdineshpathro</a>
         &middot; <a href="https://www.instagram.com/mr_dineshpatro" target="_blank" rel="noreferrer noopener">Instagram</a>
         &middot; <a href="https://buymeacoffee.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">Buy Me a Coffee</a>
@@ -121,89 +126,117 @@
 
   <div class="grid">
     <div class="panel"><h2>Risk score</h2>
-      <div class="score">88</div>
+      <div class="score">81</div>
       <div class="grade">out of 100 &middot; grade <strong>F</strong></div>
     </div>
     <div class="panel"><h2>Findings</h2>
-      <div class="score" style="color:var(--cyan)">20</div>
-      <div class="grade">1 critical &middot;
-        1 high &middot; 6 medium</div>
+      <div class="score" style="color:var(--cyan)">21</div>
+      <div class="grade">0 critical &middot;
+        3 high &middot; 6 medium</div>
+      <div class="grade">7 certain &middot;
+        11 firm &middot;
+        3 tentative</div>
     </div>
     <div class="panel"><h2>Scan</h2>
       <div class="grade">
-        Duration 4.83 s<br>
-        Authorization: confirmed via --i-have-permission by operator<br>
-        DB scan id: 17
+        Duration 1.4 s<br>
+        Authorization: documentation build - mock server, no live traffic<br>
+        DB scan id: not stored
       </div>
     </div>
   </div>
 
   <div class="grid">
-    <div class="panel"><h2>Severity distribution</h2><div class="bar-row"><span class="bar-label">critical</span><span class="bar-track"><span class="bar-fill" style="width:16%;background:#ff3b5c"></span></span><span class="bar-num">1</span></div><div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar-fill" style="width:16%;background:#ff6b6b"></span></span><span class="bar-num">1</span></div><div class="bar-row"><span class="bar-label">medium</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#ffc857"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#00d4ff"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">info</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#8aa0b6"></span></span><span class="bar-num">6</span></div></div>
-    <div class="panel"><h2>Modules</h2><table><tr><td><code>python-core</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 0.62 s</td></tr><tr><td><code>tlscheck</code></td><td><span class="ok">ok</span> &middot; 3 finding(s), 0.41 s</td></tr><tr><td><code>pathfinder</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 1.92 s</td></tr><tr><td><code>timing</code></td><td><span class="ok">ok</span> &middot; 7 finding(s), 0.014 s</td></tr><tr><td><code>portcheck</code></td><td><span class="ok">ok</span> &middot; 3 finding(s), 0.013 s</td></tr><tr><td><code>jscheck</code></td><td><span class="ok">ok</span> &middot; 2 finding(s), 0.134 s</td></tr><tr><td><code>robots</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 0.031 s</td></tr><tr><td><code>cors</code></td><td><span class="ok">ok</span> &middot; 2 finding(s), 0.33 s</td></tr><tr><td><code>php</code></td><td><span class="ok">ok</span> &middot; 1 finding(s), 0.51 s</td></tr><tr><td><code>ps</code></td><td><span class="ok">ok</span> &middot; 6 finding(s), 1.1 s</td></tr></table></div>
+    <div class="panel"><h2>Severity distribution</h2><div class="bar-row"><span class="bar-label">critical</span><span class="bar-track"><span class="bar-fill" style="width:0%;background:#ff3b5c"></span></span><span class="bar-num">0</span></div><div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar-fill" style="width:30%;background:#ff6b6b"></span></span><span class="bar-num">3</span></div><div class="bar-row"><span class="bar-label">medium</span><span class="bar-track"><span class="bar-fill" style="width:60%;background:#ffc857"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#00d4ff"></span></span><span class="bar-num">10</span></div><div class="bar-row"><span class="bar-label">info</span><span class="bar-track"><span class="bar-fill" style="width:20%;background:#8aa0b6"></span></span><span class="bar-num">2</span></div></div>
+    <div class="panel"><h2>Modules</h2><table><tr><td><code>python-core</code></td><td><span class="ok">ok</span> &middot; 21 finding(s), 1.4 s</td></tr></table></div>
   </div>
 
   <h2 style="font-size:1rem;letter-spacing:1px;margin-top:30px">FINDINGS</h2>
   <div class="filters">
-    <button class="active" data-f="all">All (20)</button>
-    <button data-f="critical">Critical (1)</button>
-    <button data-f="high">High (1)</button>
+    <button class="active" data-f="all">All (21)</button>
+    <button data-f="critical">Critical (0)</button>
+    <button data-f="high">High (3)</button>
     <button data-f="medium">Medium (6)</button>
-    <button data-f="low">Low (6)</button>
-    <button data-f="info">Info (6)</button>
+    <button data-f="low">Low (10)</button>
+    <button data-f="info">Info (2)</button>
   </div>
   
-      <article class="card" data-sev="critical">
+      <article class="card" data-sev="high">
         <header>
-          <span class="badge" style="--c:#ff3b5c">CRITICAL</span>
-          <h3>AWS access key ID in client-side JavaScript</h3>
-          <span class="chip">javascript</span>
-          <span class="chip">jscheck</span>
+          <span class="badge" style="--c:#ff6b6b">HIGH</span>
+          <h3>Cookie &#x27;session&#x27; is set over HTTPS without the Secure flag.</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">cookies</span>
+          <span class="chip">python-core</span>
+          
+          
         </header>
-        <p class="url">https://demo.corp.example/static/app.js</p>
+        <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>pattern /\b(AKIA|ASIA)[0-9A-Z]{16}\b.../ matched A***</code></dd>
-          <dt>Remediation</dt><dd>Remove the secret from the bundle, move the call behind your backend, and rotate the credential. Read-only AWS keys can still enumerate S3 buckets and IAM policies.</dd>
-          <dt>Reference</dt><dd><a href="https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password" rel="noreferrer noopener" target="_blank">https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password</a></dd>
-          <dt>Identifiers</dt><dd>CWE-798 &middot; CVSS 9.1</dd>
+          <dt>Evidence</dt><dd><code>Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600</code></dd>
+          <dt>Remediation</dt><dd>Add the Secure attribute so the cookie is never sent over plain HTTP.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-614 &middot; CVSS 6.1</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="high">
         <header>
           <span class="badge" style="--c:#ff6b6b">HIGH</span>
-          <h3>HTTP is served without redirecting to HTTPS</h3>
-          <span class="chip">headers</span>
+          <h3>Server advertises DELETE in Allow</h3>
+          <span class="chip conf-tentative">tentative</span>
+          <span class="chip">tier B</span>
+          <span class="chip">methods</span>
           <span class="chip">python-core</span>
-        </header>
-        <p class="url">http://demo.corp.example/</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>GET http://demo.corp.example/ returned 200 directly over plain HTTP (no Location header).</code></dd>
-          <dt>Remediation</dt><dd>Redirect all plain-HTTP traffic to HTTPS with a 301, and enable HSTS so browsers never try HTTP again.</dd>
-          <dt>Reference</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html</a></dd>
-          <dt>Identifiers</dt><dd>CWE-319 &middot; CVSS 7.4</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="medium">
-        <header>
-          <span class="badge" style="--c:#ffc857">MEDIUM</span>
-          <h3>Cookie &#x27;session&#x27; has no SameSite attribute.</h3>
-          <span class="chip">cookies</span>
-          <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600</code></dd>
-          <dt>Remediation</dt><dd>Add SameSite=Lax (or Strict) to limit cross-site sending.</dd>
-          <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
-          <dt>Identifiers</dt><dd>CWE-1275 &middot; CVSS 4.3</dd>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 7.5</dd>
+          <dt>Why tentative</dt><dd>advertised, not proven - advertising does not mean the method is accepted</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="high">
+        <header>
+          <span class="badge" style="--c:#ff6b6b">HIGH</span>
+          <h3>Server advertises PUT in Allow</h3>
+          <span class="chip conf-tentative">tentative</span>
+          <span class="chip">tier B</span>
+          <span class="chip">methods</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 7.5</dd>
+          <dt>Why tentative</dt><dd>advertised, not proven - advertising does not mean the method is accepted</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="medium">
         <header>
           <span class="badge" style="--c:#ffc857">MEDIUM</span>
           <h3>Cookie &#x27;session&#x27; is readable from JavaScript (no HttpOnly).</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
           <span class="chip">cookies</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -211,14 +244,43 @@
           <dt>Remediation</dt><dd>Add HttpOnly so XSS cannot steal the session cookie.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
           <dt>Identifiers</dt><dd>CWE-1004 &middot; CVSS 4.3</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Cookie &#x27;session&#x27; has no SameSite attribute.</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">cookies</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600</code></dd>
+          <dt>Remediation</dt><dd>Add SameSite=Lax (or Strict) to limit cross-site sending.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-1275 &middot; CVSS 4.3</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="medium">
         <header>
           <span class="badge" style="--c:#ffc857">MEDIUM</span>
           <h3>Directory listing is enabled</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
           <span class="chip">exposure</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/images/</p>
         <dl>
@@ -226,29 +288,21 @@
           <dt>Remediation</dt><dd>Disable auto-indexing: nginx &#x27;autoindex off;&#x27;, Apache &#x27;Options -Indexes&#x27;, IIS &#x27;Directory Browsing: disabled&#x27;.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
           <dt>Identifiers</dt><dd>CWE-548 &middot; CVSS 5.3</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="medium">
-        <header>
-          <span class="badge" style="--c:#ffc857">MEDIUM</span>
-          <h3>sitemap.xml exposes administrative or backup URLs</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">robots</span>
-        </header>
-        <p class="url">https://demo.corp.example/robots.txt</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>http://demo.corp.example/admin/users</code></dd>
-          <dt>Remediation</dt><dd>Remove internal URLs from the public sitemap.</dd>
-          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
-          <dt>Identifiers</dt><dd>CWE-538 &middot; CVSS 5.3</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="medium">
         <header>
           <span class="badge" style="--c:#ffc857">MEDIUM</span>
           <h3>Missing Content-Security-Policy header</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
           <span class="chip">headers</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -256,29 +310,65 @@
           <dt>Remediation</dt><dd>Send a Content-Security-Policy such as default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;. Deploy in report-only mode first.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#content-security-policy" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#content-security-policy</a></dd>
           <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 5.3</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="medium">
         <header>
           <span class="badge" style="--c:#ffc857">MEDIUM</span>
-          <h3>JavaScript source map is publicly accessible</h3>
-          <span class="chip">javascript</span>
-          <span class="chip">jscheck</span>
+          <h3>Missing Strict-Transport-Security (HSTS) header</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+          
+          
         </header>
-        <p class="url">https://demo.corp.example/static/app.js.map</p>
+        <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>HTTP 200 source map (86 bytes, 1 sources), e.g. webpack:///./src/main.ts</code></dd>
-          <dt>Remediation</dt><dd>Publish maps only to your error-tracking backend (Sentry upload) and keep them out of the web root, or gate them behind authentication. Source maps reveal original code comments, internal API paths and sometimes secrets.</dd>
-          <dt>Reference</dt><dd><a href="https://web.dev/articles/source-maps" rel="noreferrer noopener" target="_blank">https://web.dev/articles/source-maps</a></dd>
-          <dt>Identifiers</dt><dd>CWE-540 &middot; CVSS 5.3</dd>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;strict-transport-security&#x27; header. Without HSTS the first request can be downgraded to plain HTTP and the session hijacked by a network attacker.</code></dd>
+          <dt>Remediation</dt><dd>Send Strict-Transport-Security: max-age=31536000; includeSubDomains; preload on every HTTPS response.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#strict-transport-security" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#strict-transport-security</a></dd>
+          <dt>Identifiers</dt><dd>CWE-319 &middot; CVSS 4.8</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Server advertises PATCH in Allow</h3>
+          <span class="chip conf-tentative">tentative</span>
+          <span class="chip">tier B</span>
+          <span class="chip">methods</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 5.3</dd>
+          <dt>Why tentative</dt><dd>advertised, not proven - advertising does not mean the method is accepted</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
           <h3>Verbose server header reveals software version</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
           <span class="chip">banner</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -286,14 +376,21 @@
           <dt>Remediation</dt><dd>Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
           <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 5.3</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
           <h3>Verbose x-powered-by header reveals software version</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
           <span class="chip">banner</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -301,29 +398,131 @@
           <dt>Remediation</dt><dd>Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
           <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 5.3</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
-          <h3>robots.txt advertises a sensitive path (admin interface)</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">robots</span>
+          <h3>HTML response declares no charset</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">content</span>
+          <span class="chip">python-core</span>
+          
+          
         </header>
-        <p class="url">https://demo.corp.example/robots.txt</p>
+        <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>User-agent: * / DISALLOW: /admin/</code></dd>
-          <dt>Remediation</dt><dd>Treat robots.txt as public. Remove the entry and rely on authentication; assume every listed path is known to attackers.</dd>
-          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
-          <dt>Identifiers</dt><dd>CWE-538 &middot; CVSS 5.3</dd>
+          <dt>Evidence</dt><dd><code>Content-Type: text/html</code></dd>
+          <dt>Remediation</dt><dd>Send &#x27;text/html; charset=utf-8&#x27; to avoid encoding-based XSS.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-436 &middot; CVSS 3.7</dd>
+          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Authenticated-looking response has no Cache-Control</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">cache</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>/ returns set-cookie/auth content with no Cache-Control, so a shared proxy may cache it.</code></dd>
+          <dt>Remediation</dt><dd>Send Cache-Control: no-store (or private, max-age=0) on authenticated responses.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-525 &middot; CVSS 4.3</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>CORS response does not Vary on Origin</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">cache</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>A dynamic Access-Control-Allow-Origin without Vary: Origin can be cached and replayed to another origin.</code></dd>
+          <dt>Remediation</dt><dd>Add Vary: Origin to every CORS response.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-525 &middot; CVSS 3.1</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Missing Cross-Origin-Opener-Policy (COOP)</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;cross-origin-opener-policy&#x27;. COOP isolates the browsing context so a hostile page cannot reach into yours through window.opener (XS-Leaks, Spectre mitigations).</code></dd>
+          <dt>Remediation</dt><dd>Cross-Origin-Opener-Policy: same-origin</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 3.1</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Missing Cross-Origin-Resource-Policy (CORP)</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;cross-origin-resource-policy&#x27;. Without CORP your responses can be embedded cross-origin, which enables cross-site leaks and resource abuse.</code></dd>
+          <dt>Remediation</dt><dd>Cross-Origin-Resource-Policy: same-origin (or same-site)</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 3.1</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
           <h3>Missing Referrer-Policy header</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
           <span class="chip">headers</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -331,14 +530,21 @@
           <dt>Remediation</dt><dd>Send Referrer-Policy: strict-origin-when-cross-origin.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#referrer-policy" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#referrer-policy</a></dd>
           <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 3.1</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
           <h3>Missing X-Content-Type-Options: nosniff</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
           <span class="chip">headers</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -346,14 +552,21 @@
           <dt>Remediation</dt><dd>Send X-Content-Type-Options: nosniff.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#x-content-type-options" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#x-content-type-options</a></dd>
           <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 3.7</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="low">
         <header>
           <span class="badge" style="--c:#00d4ff">LOW</span>
           <h3>Missing X-Frame-Options header</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
           <span class="chip">headers</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -361,74 +574,43 @@
           <dt>Remediation</dt><dd>Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#x-frame-options" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#x-frame-options</a></dd>
           <dt>Identifiers</dt><dd>CWE-1021 &middot; CVSS 4.3</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="info">
-        <header>
-          <span class="badge" style="--c:#8aa0b6">INFO</span>
-          <h3>Administrative port open: 22 (SSH)</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">portcheck</span>
-        </header>
-        <p class="url">demo.corp.example:22</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 22; banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  </code></dd>
-          <dt>Remediation</dt><dd>Restrict port 22 to trusted networks with a firewall, or bind the service to localhost.</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
           
-          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="info">
-        <header>
-          <span class="badge" style="--c:#8aa0b6">INFO</span>
-          <h3>Administrative port open: 8080 (HTTP proxy/app)</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">portcheck</span>
-        </header>
-        <p class="url">demo.corp.example:8080</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 8080</code></dd>
-          <dt>Remediation</dt><dd>Restrict port 8080 to trusted networks with a firewall, or bind the service to localhost.</dd>
           
-          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
         </dl>
       </article>
       <article class="card" data-sev="info">
         <header>
           <span class="badge" style="--c:#8aa0b6">INFO</span>
-          <h3>Administrative port open: 8443 (HTTPS app)</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">portcheck</span>
-        </header>
-        <p class="url">demo.corp.example:8443</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 8443</code></dd>
-          <dt>Remediation</dt><dd>Restrict port 8443 to trusted networks with a firewall, or bind the service to localhost.</dd>
+          <h3>Missing Cross-Origin-Embedder-Policy (COEP)</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
           
-          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="info">
-        <header>
-          <span class="badge" style="--c:#8aa0b6">INFO</span>
-          <h3>No /.well-known/security.txt (no published security contact)</h3>
-          <span class="chip">exposure</span>
-          <span class="chip">robots</span>
+          
         </header>
-        <p class="url">https://demo.corp.example/robots.txt</p>
+        <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>GET /.well-known/security.txt did not return a valid file</code></dd>
-          <dt>Remediation</dt><dd>Publish an RFC 9116 security.txt so researchers can report issues.</dd>
-          <dt>Reference</dt><dd><a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noreferrer noopener" target="_blank">https://www.rfc-editor.org/rfc/rfc9116</a></dd>
-          <dt>Identifiers</dt><dd>- &middot; CVSS -</dd>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;cross-origin-embedder-policy&#x27;. COEP is required for cross-origin isolation. It is only needed for pages that use SharedArrayBuffer or high-resolution timers.</code></dd>
+          <dt>Remediation</dt><dd>Cross-Origin-Embedder-Policy: require-corp (only if you need isolation)</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 2.0</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
       <article class="card" data-sev="info">
         <header>
           <span class="badge" style="--c:#8aa0b6">INFO</span>
           <h3>Missing Permissions-Policy header</h3>
+          <span class="chip conf-firm">firm</span>
+          <span class="chip">tier A</span>
           <span class="chip">headers</span>
           <span class="chip">python-core</span>
+          
+          
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
@@ -436,21 +618,9 @@
           <dt>Remediation</dt><dd>Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=().</dd>
           <dt>Reference</dt><dd><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy" rel="noreferrer noopener" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy</a></dd>
           <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 2.0</dd>
-        </dl>
-      </article>
-      <article class="card" data-sev="info">
-        <header>
-          <span class="badge" style="--c:#8aa0b6">INFO</span>
-          <h3>Highly variable response times</h3>
-          <span class="chip">timing</span>
-          <span class="chip">timing</span>
-        </header>
-        <p class="url">https://demo.corp.example/</p>
-        <dl>
-          <dt>Evidence</dt><dd><code>TTFB jitter 71% over 3 samples (mean 412.3 ms, p95 690.1 ms)</code></dd>
-          <dt>Remediation</dt><dd>Investigate rate limiting, WAF, load balancing or a time-based side channel in authentication logic.</dd>
-          <dt>Reference</dt><dd><a href="https://owasp.org/www-community/attacks/Timing_attack" rel="noreferrer noopener" target="_blank">https://owasp.org/www-community/attacks/Timing_attack</a></dd>
-          <dt>Identifiers</dt><dd>CWE-208 &middot; CVSS -</dd>
+          <dt>Why firm</dt><dd>single observation - re-run or corroborate to upgrade</dd>
+          
+          
         </dl>
       </article>
 

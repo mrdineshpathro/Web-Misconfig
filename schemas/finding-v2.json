@@ -1,0 +1,92 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "category": {
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "certain",
+        "firm",
+        "tentative"
+      ]
+    },
+    "cvss": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "cwe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "evidence_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hint": {
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[A-Z0-9][A-Z0-9_.-]*$",
+      "type": "string"
+    },
+    "module": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "remediation": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "suppressed": {
+      "type": "boolean"
+    },
+    "suppression_reason": {
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "severity",
+    "category",
+    "url",
+    "module",
+    "confidence",
+    "tier"
+  ],
+  "type": "object"
+}

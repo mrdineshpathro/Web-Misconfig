@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "properties": {
+    "baseline": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "confidence_summary": {
+      "type": "object"
+    },
+    "edge": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "findings": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "certain",
+              "firm",
+              "tentative"
+            ]
+          },
+          "cvss": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cwe": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "evidence_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hint": {
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Z0-9][A-Z0-9_.-]*$",
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "suppressed": {
+            "type": "boolean"
+          },
+          "suppression_reason": {
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "category",
+          "url",
+          "module",
+          "confidence",
+          "tier"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "grade": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    },
+    "modules": {
+      "type": "array"
+    },
+    "risk_score": {
+      "maximum": 100,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "wms/report/2"
+    },
+    "scope": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "summary": {
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "type": "object"
+    },
+    "suppression": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "target": {
+      "required": [
+        "url",
+        "host",
+        "scheme",
+        "port"
+      ],
+      "type": "object"
+    },
+    "tier_summary": {
+      "type": "object"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tool",
+    "version",
+    "generated_at",
+    "target",
+    "risk_score",
+    "grade",
+    "summary",
+    "findings"
+  ],
+  "title": "WebMisconfigurationScanner report v2",
+  "type": "object"
+}
