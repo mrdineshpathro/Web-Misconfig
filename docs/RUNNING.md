@@ -251,3 +251,56 @@ Keyboard: `Ctrl+C` stops cleanly (exit 130) and still writes the report.
 | scan is slow | `--timeout 5 --exclude ports --threads 16` |
 | too noisy for the target | `--rate-limit 2 --modules headers tls` |
 | report looks empty | the target may block the scanner: check `--verbose` output |
+
+---
+
+## v2 walkthrough: drift, suppression, evidence
+
+A realistic weekly routine against an approved target.
+
+```bash
+# 1. First run: full report + JSON baseline
+webmisconfig -u https://staging.example.com --i-have-permission \
+  -o reports/week-00.html --format html
+
+# 2. Accept one known risk, with an owner and an expiry
+webmisconfig --init suppress          # writes .wms-suppress.yml
+$EDITOR .wms-suppress.yml             # add id + reason + expires
+
+# 3. Every week after: only what changed, with evidence to back it
+webmisconfig -u https://staging.example.com --i-have-permission \
+  --baseline reports/week-00.json \
+  --suppress .wms-suppress.yml \
+  --evidence evidence/week-01 \
+  -o reports/week-01.sarif
+
+# 4. Something new appeared? Verify it by hand in one command
+jq -r .replay evidence/week-01/HDR-CSP-*.json | bash
+
+# 5. Done for the quarter? Batch the whole estate from one profile
+webmisconfig --profile acme.yml --authz-file authorization.txt --active
+```
+
+### Reading the numbers
+
+| Field | Where | Meaning |
+|:--|:--|:--|
+| `risk_score` | summary | 0–100, confidence-weighted, maps to grade A–F |
+| `confidence_summary` | report | how many findings are `certain`/`firm`/`tentative` |
+| `baseline.new` | report | findings that were **not** in the baseline report |
+| `baseline.fixed` | report | findings from the baseline that are now gone |
+| `suppression.active` | report | how many suppression rules are in force |
+| `scope.refused_requests` | report | requests the scope guard blocked |
+
+### Exit codes in a pipeline
+
+| Code | Meaning | Typical handling |
+|:--:|:--|:--|
+| `0` | clean / nothing new | continue |
+| `1` | usage, target or profile error | fail the job |
+| `2` | `--fail-on` threshold hit, new findings, or `--diff` regressions | open a ticket |
+| `130` | interrupted | re-run |
+
+> Suppressed findings never trigger `--fail-on`, but they are always still in
+> the report. If a rule hides something you later care about, delete the rule —
+> the finding reappears with its original severity.

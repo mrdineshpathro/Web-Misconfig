@@ -85,3 +85,40 @@ By running `install.sh` or `main.py` you confirm that you have read, understood
 and accepted this document. The scanner enforces the acknowledgement
 technically: no scan starts without an interactive `yes` or the
 `--i-have-permission` flag.
+
+---
+
+## 🎚️ v2: safety tiers and scope enforcement
+
+Every check declares a tier, and the tool enforces it:
+
+| Tier | Gate | What it may do |
+|:--:|:--|:--|
+| 🟢 **A** | always on | `GET`/`HEAD`, header and small body-signature analysis |
+| 🟡 **B** | `--active` | one extra request per target: `OPTIONS` method matrix (no bodies, no credentials), existence checks for paths listed in `robots.txt` |
+| 🔴 **C** | `--authz-file` | reserved for future intrusive checks; **nothing in v2 ships in this tier** |
+
+Nothing in any tier sends a request body, uses a non-idempotent method with
+payload data, uploads, brute-forces, exploits or evades a WAF.
+
+**Scope is enforced before every request.** The scanner builds an allow-list
+from the target (plus `--scope` entries and any signed `--authz-file`), checks
+each URL against it — including redirect hops and discovered subdomains — and
+**refuses** anything outside it. Refusals are recorded in the report under
+`scope.refused_requests`.
+
+**Suppressions are not a place to hide risk.** A `.wms-suppress.yml` rule is
+only honoured when it carries an id, a written reason and an expiry date.
+Suppressed findings remain in the report with `suppressed: true`, the reason and
+the ticket reference. Expired rules stop matching automatically and are listed
+as warnings.
+
+**Evidence bundles may contain response bodies.** `--evidence` writes what the
+server returned, including HTML and set-cookie names (values are redacted).
+Treat the output directory as confidential and keep it out of version control —
+`evidence/` is in `.gitignore` for that reason.
+
+**Operational limits.** Respect the target's capacity: keep `--rate-limit` sane,
+use `--threads` conservatively, and prefer off-peak windows. A scanner that
+takes a service down is indistinguishable from an attack from the operator's
+side.

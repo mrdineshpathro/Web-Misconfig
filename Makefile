@@ -44,7 +44,8 @@ DIM   := \033[2m
 OFF   := \033[0m
 
 .PHONY: all c cpp go rust asm portcheck timing pathfinder tlscheck banner \
-        check test lint clean distclean dist logo help
+        check test lint clean distclean dist logo help catalogue schemas \
+        example-report
 
 # Friendly aliases so `make timing` / `make tlscheck` work like the module names.
 portcheck: c
@@ -145,6 +146,18 @@ check: all
 
 test:
 	@$(PYTHON) -m unittest discover -s tests -p 'test_*.py' -v
+
+# v2: regenerate the check catalogue and the JSON schemas (generated files).
+catalogue:
+	@$(PYTHON) tools/build_catalogue.py
+	@$(PYTHON) tools/build_catalogue.py --check
+
+schemas:
+	@$(PYTHON) -c "from wmscore import schemas; print(schemas.write_all('schemas'))"
+
+# v2: rebuild docs/example-report.* from the bundled mock server.
+example-report: all
+	@$(PYTHON) tools/build_example_report.py
 
 lint:
 	@printf '$(CYAN)[lint]$(OFF) python\n'

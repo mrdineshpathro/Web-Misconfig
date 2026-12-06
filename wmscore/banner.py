@@ -65,10 +65,12 @@ def banner(plain: bool = False) -> str:
     return "\n".join(out)
 
 
-def print_banner():
-    """Print the banner to stdout (used on every tool start)."""
-    print(banner())
-    print()
+def print_banner(stream=None):
+    """Print the banner (stdout by default, stderr for machine-readable runs)."""
+    import sys
+    out = stream or sys.stdout
+    print(banner(), file=out)
+    print(file=out)
 
 
 # ----- lightweight logging helpers -------------------------------------------

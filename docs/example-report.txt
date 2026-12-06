@@ -9,192 +9,218 @@
 SCAN REPORT
 ==========================================================================
 Target          : https://demo.corp.example/
-Started         : 2026-12-06T09:12:44Z
-Finished        : 2026-12-06T09:12:49Z
-Duration        : 4.83 s
-Authorization   : confirmed via --i-have-permission by operator
-Risk score      : 88/100  (grade F)
-Stored in       : scan_results.db (scan_id=17)
+Started         : 2026-01-14T09:12:03Z
+Finished        : 2026-01-14T09:12:04Z
+Duration        : 1.4 s
+Authorization   : documentation build - mock server, no live traffic
+Risk score      : 81/100  (grade F)
+Edge/stack      : apache
+Baseline        : 4 new, 17 known, 2 fixed vs previous-scan.json
 
 SUMMARY BY SEVERITY
 --------------------------------------------------------------------------
-  [CRIT]    1
-  [HIGH]    1
+  [CRIT]    0
+  [HIGH]    3
   [MED ]    6
-  [LOW ]    6
-  [INFO]    6
-  TOTAL FINDINGS                                             20
+  [LOW ]   10
+  [INFO]    2
+  TOTAL FINDINGS                                             21
+  confidence: 7 certain / 11 firm / 3 tentative
 
 MODULES
 --------------------------------------------------------------------------
-  python-core  OK       4 finding(s), 0.62s
-  tlscheck     OK       3 finding(s), 0.41s
-  pathfinder   OK       4 finding(s), 1.92s
-  timing       OK       7 finding(s), 0.014s
-  portcheck    OK       3 finding(s), 0.013s
-  jscheck      OK       2 finding(s), 0.134s
-  robots       OK       4 finding(s), 0.031s
-  cors         OK       2 finding(s), 0.33s
-  php          OK       1 finding(s), 0.51s
-  ps           OK       6 finding(s), 1.1s
+  python-core  OK       21 finding(s), 1.4s
 
 FINDINGS (sorted by severity)
 ==========================================================================
-[CRIT] 1. AWS access key ID in client-side JavaScript
-     id       : SECRET-AWS-ACCESS-KEY  (javascript, module jscheck)
-     url      : https://demo.corp.example/static/app.js
-     evidence : pattern /\b(AKIA|ASIA)[0-9A-Z]{16}\b.../ matched A***
-     fix      : Remove the secret from the bundle, move the call behind your backend, and rotate the credential. Read-only AWS keys can still enumerate S3 buckets and IAM policies.
-     ref      : https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
-     cwe/cvss : CWE-798 / 9.1
-
-[HIGH] 2. HTTP is served without redirecting to HTTPS
-     id       : REDIRECT-MISSING  (headers, module python-core)
-     url      : http://demo.corp.example/
-     evidence : GET http://demo.corp.example/ returned 200 directly over plain HTTP (no Location header).
-     fix      : Redirect all plain-HTTP traffic to HTTPS with a 301, and enable HSTS so browsers never try HTTP again.
-     ref      : https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
-     cwe/cvss : CWE-319 / 7.4
-
-[MED ] 3. Cookie 'session' has no SameSite attribute.
-     id       : COOKIE-NO-SAMESITE  (cookies, module python-core)
+[HIGH] 1. Cookie 'session' is set over HTTPS without the Secure flag.
+     id       : COOKIE-NO-SECURE  (cookies, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
-     fix      : Add SameSite=Lax (or Strict) to limit cross-site sending.
+     fix      : Add the Secure attribute so the cookie is never sent over plain HTTP.
      ref      : https://owasp.org/www-answer/owasp-top-10-2021/
-     cwe/cvss : CWE-1275 / 4.3
+     cwe/cvss : CWE-614 / 6.1
+     hint     : the proof is in the response bytes captured here
+
+[HIGH] 2. Server advertises DELETE in Allow
+     id       : METHOD-DELETE  (methods, module python-core)  confidence=tentative tier=B
+     url      : https://demo.corp.example/
+     evidence : OPTIONS returned Allow: 
+     fix      : Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-650 / 7.5
+     hint     : advertised, not proven - advertising does not mean the method is accepted
+
+[HIGH] 3. Server advertises PUT in Allow
+     id       : METHOD-PUT  (methods, module python-core)  confidence=tentative tier=B
+     url      : https://demo.corp.example/
+     evidence : OPTIONS returned Allow: 
+     fix      : Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-650 / 7.5
+     hint     : advertised, not proven - advertising does not mean the method is accepted
 
 [MED ] 4. Cookie 'session' is readable from JavaScript (no HttpOnly).
-     id       : COOKIE-NO-HTTPONLY  (cookies, module python-core)
+     id       : COOKIE-NO-HTTPONLY  (cookies, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
      fix      : Add HttpOnly so XSS cannot steal the session cookie.
      ref      : https://owasp.org/www-answer/owasp-top-10-2021/
      cwe/cvss : CWE-1004 / 4.3
+     hint     : the proof is in the response bytes captured here
 
-[MED ] 5. Directory listing is enabled
-     id       : DIR-LISTING  (exposure, module python-core)
+[MED ] 5. Cookie 'session' has no SameSite attribute.
+     id       : COOKIE-NO-SAMESITE  (cookies, module python-core)  confidence=certain tier=A
+     url      : https://demo.corp.example/
+     evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
+     fix      : Add SameSite=Lax (or Strict) to limit cross-site sending.
+     ref      : https://owasp.org/www-answer/owasp-top-10-2021/
+     cwe/cvss : CWE-1275 / 4.3
+     hint     : the proof is in the response bytes captured here
+
+[MED ] 6. Directory listing is enabled
+     id       : DIR-LISTING  (exposure, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/images/
      evidence : Apache auto-index page returned HTTP 200 and lists files (signature: 'Index of /').
      fix      : Disable auto-indexing: nginx 'autoindex off;', Apache 'Options -Indexes', IIS 'Directory Browsing: disabled'.
      ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
      cwe/cvss : CWE-548 / 5.3
-
-[MED ] 6. sitemap.xml exposes administrative or backup URLs
-     id       : SITEMAP-SENSITIVE  (exposure, module robots)
-     url      : https://demo.corp.example/robots.txt
-     evidence : http://demo.corp.example/admin/users
-     fix      : Remove internal URLs from the public sitemap.
-     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
-     cwe/cvss : CWE-538 / 5.3
+     hint     : the proof is in the response bytes captured here
 
 [MED ] 7. Missing Content-Security-Policy header
-     id       : HDR-CSP  (headers, module python-core)
+     id       : HDR-CSP  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover.
      fix      : Send a Content-Security-Policy such as default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'. Deploy in report-only mode first.
      ref      : https://owasp.org/www-project-secure-headers/#content-security-policy
      cwe/cvss : CWE-693 / 5.3
+     hint     : single observation - re-run or corroborate to upgrade
 
-[MED ] 8. JavaScript source map is publicly accessible
-     id       : JSMAP-EXPOSED  (javascript, module jscheck)
-     url      : https://demo.corp.example/static/app.js.map
-     evidence : HTTP 200 source map (86 bytes, 1 sources), e.g. webpack:///./src/main.ts
-     fix      : Publish maps only to your error-tracking backend (Sentry upload) and keep them out of the web root, or gate them behind authentication. Source maps reveal original code comments, internal API paths and sometimes secrets.
-     ref      : https://web.dev/articles/source-maps
-     cwe/cvss : CWE-540 / 5.3
+[MED ] 8. Missing Strict-Transport-Security (HSTS) header
+     id       : HDR-HSTS  (headers, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'strict-transport-security' header. Without HSTS the first request can be downgraded to plain HTTP and the session hijacked by a network attacker.
+     fix      : Send Strict-Transport-Security: max-age=31536000; includeSubDomains; preload on every HTTPS response.
+     ref      : https://owasp.org/www-project-secure-headers/#strict-transport-security
+     cwe/cvss : CWE-319 / 4.8
+     hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 9. Verbose server header reveals software version
-     id       : BANNER-SERVER  (banner, module python-core)
+[MED ] 9. Server advertises PATCH in Allow
+     id       : METHOD-PATCH  (methods, module python-core)  confidence=tentative tier=B
+     url      : https://demo.corp.example/
+     evidence : OPTIONS returned Allow: 
+     fix      : Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-650 / 5.3
+     hint     : advertised, not proven - advertising does not mean the method is accepted
+
+[LOW ] 10. Verbose server header reveals software version
+     id       : BANNER-SERVER  (banner, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : server: Apache/2.4.49 (Debian)
      fix      : Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.
      ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
      cwe/cvss : CWE-200 / 5.3
+     hint     : the proof is in the response bytes captured here
 
-[LOW ] 10. Verbose x-powered-by header reveals software version
-     id       : BANNER-X-POWERED-BY  (banner, module python-core)
+[LOW ] 11. Verbose x-powered-by header reveals software version
+     id       : BANNER-X-POWERED-BY  (banner, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : x-powered-by: PHP/7.4.3
      fix      : Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.
      ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
      cwe/cvss : CWE-200 / 5.3
+     hint     : the proof is in the response bytes captured here
 
-[LOW ] 11. robots.txt advertises a sensitive path (admin interface)
-     id       : ROBOTS-DISCLOSE-DISALLOW  (exposure, module robots)
-     url      : https://demo.corp.example/robots.txt
-     evidence : User-agent: * / DISALLOW: /admin/
-     fix      : Treat robots.txt as public. Remove the entry and rely on authentication; assume every listed path is known to attackers.
-     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
-     cwe/cvss : CWE-538 / 5.3
+[LOW ] 12. HTML response declares no charset
+     id       : CTYPE-NO-CHARSET  (content, module python-core)  confidence=certain tier=A
+     url      : https://demo.corp.example/
+     evidence : Content-Type: text/html
+     fix      : Send 'text/html; charset=utf-8' to avoid encoding-based XSS.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-436 / 3.7
+     hint     : the proof is in the response bytes captured here
 
-[LOW ] 12. Missing Referrer-Policy header
-     id       : HDR-REFERRER  (headers, module python-core)
+[LOW ] 13. Authenticated-looking response has no Cache-Control
+     id       : CACHE-NO-CONTROL  (cache, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : / returns set-cookie/auth content with no Cache-Control, so a shared proxy may cache it.
+     fix      : Send Cache-Control: no-store (or private, max-age=0) on authenticated responses.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-525 / 4.3
+     hint     : single observation - re-run or corroborate to upgrade
+
+[LOW ] 14. CORS response does not Vary on Origin
+     id       : CACHE-VARY-ORIGIN  (cache, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : A dynamic Access-Control-Allow-Origin without Vary: Origin can be cached and replayed to another origin.
+     fix      : Add Vary: Origin to every CORS response.
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-525 / 3.1
+     hint     : single observation - re-run or corroborate to upgrade
+
+[LOW ] 15. Missing Cross-Origin-Opener-Policy (COOP)
+     id       : HDR-COOP  (headers, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'cross-origin-opener-policy'. COOP isolates the browsing context so a hostile page cannot reach into yours through window.opener (XS-Leaks, Spectre mitigations).
+     fix      : Cross-Origin-Opener-Policy: same-origin
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-693 / 3.1
+     hint     : single observation - re-run or corroborate to upgrade
+
+[LOW ] 16. Missing Cross-Origin-Resource-Policy (CORP)
+     id       : HDR-CORP  (headers, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'cross-origin-resource-policy'. Without CORP your responses can be embedded cross-origin, which enables cross-site leaks and resource abuse.
+     fix      : Cross-Origin-Resource-Policy: same-origin (or same-site)
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-693 / 3.1
+     hint     : single observation - re-run or corroborate to upgrade
+
+[LOW ] 17. Missing Referrer-Policy header
+     id       : HDR-REFERRER  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'referrer-policy' header. Full URLs (including tokens in query strings) leak to third parties through the Referer header.
      fix      : Send Referrer-Policy: strict-origin-when-cross-origin.
      ref      : https://owasp.org/www-project-secure-headers/#referrer-policy
      cwe/cvss : CWE-200 / 3.1
+     hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 13. Missing X-Content-Type-Options: nosniff
-     id       : HDR-XCTO  (headers, module python-core)
+[LOW ] 18. Missing X-Content-Type-Options: nosniff
+     id       : HDR-XCTO  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'x-content-type-options' header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script.
      fix      : Send X-Content-Type-Options: nosniff.
      ref      : https://owasp.org/www-project-secure-headers/#x-content-type-options
      cwe/cvss : CWE-693 / 3.7
+     hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 14. Missing X-Frame-Options header
-     id       : HDR-XFO  (headers, module python-core)
+[LOW ] 19. Missing X-Frame-Options header
+     id       : HDR-XFO  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'x-frame-options' header. The page can be framed by a third party, enabling clickjacking.
      fix      : Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent.
      ref      : https://owasp.org/www-project-secure-headers/#x-frame-options
      cwe/cvss : CWE-1021 / 4.3
+     hint     : single observation - re-run or corroborate to upgrade
 
-[INFO] 15. Administrative port open: 22 (SSH)
-     id       : PORT-22  (exposure, module portcheck)
-     url      : demo.corp.example:22
-     evidence : TCP connect succeeded on port 22; banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  
-     fix      : Restrict port 22 to trusted networks with a firewall, or bind the service to localhost.
-     cwe/cvss : CWE-284 / -
+[INFO] 20. Missing Cross-Origin-Embedder-Policy (COEP)
+     id       : HDR-COEP  (headers, module python-core)  confidence=firm tier=A
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'cross-origin-embedder-policy'. COEP is required for cross-origin isolation. It is only needed for pages that use SharedArrayBuffer or high-resolution timers.
+     fix      : Cross-Origin-Embedder-Policy: require-corp (only if you need isolation)
+     ref      : https://owasp.org/www-project-secure-headers/
+     cwe/cvss : CWE-693 / 2.0
+     hint     : single observation - re-run or corroborate to upgrade
 
-[INFO] 16. Administrative port open: 8080 (HTTP proxy/app)
-     id       : PORT-8080  (exposure, module portcheck)
-     url      : demo.corp.example:8080
-     evidence : TCP connect succeeded on port 8080
-     fix      : Restrict port 8080 to trusted networks with a firewall, or bind the service to localhost.
-     cwe/cvss : CWE-284 / -
-
-[INFO] 17. Administrative port open: 8443 (HTTPS app)
-     id       : PORT-8443  (exposure, module portcheck)
-     url      : demo.corp.example:8443
-     evidence : TCP connect succeeded on port 8443
-     fix      : Restrict port 8443 to trusted networks with a firewall, or bind the service to localhost.
-     cwe/cvss : CWE-284 / -
-
-[INFO] 18. No /.well-known/security.txt (no published security contact)
-     id       : SECURITYTXT-MISSING  (exposure, module robots)
-     url      : https://demo.corp.example/robots.txt
-     evidence : GET /.well-known/security.txt did not return a valid file
-     fix      : Publish an RFC 9116 security.txt so researchers can report issues.
-     ref      : https://www.rfc-editor.org/rfc/rfc9116
-
-[INFO] 19. Missing Permissions-Policy header
-     id       : HDR-PERMISSIONS  (headers, module python-core)
+[INFO] 21. Missing Permissions-Policy header
+     id       : HDR-PERMISSIONS  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'permissions-policy' header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content.
      fix      : Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=().
      ref      : https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
      cwe/cvss : CWE-693 / 2.0
-
-[INFO] 20. Highly variable response times
-     id       : TIMING-UNSTABLE  (timing, module timing)
-     url      : https://demo.corp.example/
-     evidence : TTFB jitter 71% over 3 samples (mean 412.3 ms, p95 690.1 ms)
-     fix      : Investigate rate limiting, WAF, load balancing or a time-based side channel in authentication logic.
-     ref      : https://owasp.org/www-community/attacks/Timing_attack
-     cwe/cvss : CWE-208 / -
+     hint     : single observation - re-run or corroborate to upgrade
 
 --------------------------------------------------------------------------
 DISCLAIMER

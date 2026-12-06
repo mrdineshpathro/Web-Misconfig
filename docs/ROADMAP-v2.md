@@ -64,44 +64,46 @@ scope does not creep:
 Legend: **Effort** S = 1–2 days · M = 3–5 days · L = 1–2 weeks · XL = 3+ weeks.
 **Tier** refers to §2 (A = safe by default, B = needs `--active`, C = needs `--authz-file`).
 **Pri** = P0 ships in 2.0 GA, P1 in 2.1, P2 in 2.2.
+**✅** = shipped in v2.0.0 (2026-12-06). 17 of the 60 features are in this release,
+plus the shipped subset of Theme C's check packs — see §4 for the exact audit.
 
 ### 🎯 Theme A — Accuracy & determinism (the trust layer) · 8 features
 
 The single biggest credibility upgrade. v1 can report a missing header that a CDN
 injects, or an exposed file that is really a soft-404.
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
-| 1 | **Deterministic result ordering** | every list (findings, modules, ports, paths, SQL rows) sorted by stable keys; JSON `sort_keys`, no dict/Set iteration leaks | Python | A | S | P0 |
-| 2 | **JSON Schema for reports** | `schemas/report-v2.json`; `--validate-output` proves a report matches; versioned `report_format` field | Python + `jsonschema` (optional) | A | S | P0 |
-| 3 | **Confidence scoring** | every finding gets `confidence: certain / firm / tentative` + a numeric 0–100; soft-404 and CDN-injected headers land in *tentative* | Python | A | M | P0 |
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
+| ✅ 1 | **Deterministic result ordering** | every list (findings, modules, ports, paths, SQL rows) sorted by stable keys; JSON `sort_keys`, no dict/Set iteration leaks | Python | A | S | P0 |
+| ✅ 2 | **JSON Schema for reports** | `schemas/report-v2.json`; `--validate-output` proves a report matches; versioned `report_format` field | Python + `jsonschema` (optional) | A | S | P0 |
+| ✅ 3 | **Confidence scoring** | every finding gets `confidence: certain / firm / tentative` + a numeric 0–100; soft-404 and CDN-injected headers land in *tentative* | Python | A | M | P0 |
 | 4 | **Soft-404 fingerprint v2** | 5 random probes, status/body-length/hash/entropy comparison, per-path-type tolerance, learned "not found" template | Python + Go | A | M | P0 |
-| 5 | **Baseline mode** | `--baseline findings.json` → only report *new* findings; perfect for recurring scans and CI | Python | A | S | P0 |
-| 6 | **Finding suppression file** | `.wms-suppress.yml` with `id`, `url` glob, `expires`, `reason`, `ticket`; expired suppressions resurface automatically | Python + YAML | A | M | P0 |
-| 7 | **WAF / CDN detection** | fingerprint Cloudflare, Akamai, Fastly, Imperva, Sucuri, AWS WAF from headers/cookies/TLS/JA3-style patterns; annotate findings that may be edge-injected | Python | A | M | P1 |
+| ✅ 5 | **Baseline mode** | `--baseline findings.json` → only report *new* findings; perfect for recurring scans and CI | Python | A | S | P0 |
+| ✅ 6 | **Finding suppression file** | `.wms-suppress.yml` with `id`, `url` glob, `expires`, `reason`, `ticket`; expired suppressions resurface automatically | Python + YAML | A | M | P0 |
+| ✅ 7 | **WAF / CDN detection** | fingerprint Cloudflare, Akamai, Fastly, Imperva, Sucuri, AWS WAF from headers/cookies/TLS/JA3-style patterns; annotate findings that may be edge-injected | Python | A | M | P1 |
 | 8 | **False-positive feedback loop** | `wms feedback <finding> --false-positive --reason` writes to the DB; `--stats-fp` shows per-check FP rate, feeding rule tuning | Python + SQL | A | M | P1 |
 
 ### 🔍 Theme B — Deeper evidence & verification (prove it, don't claim it) · 9 features
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
-| 9 | **Finding-level evidence bundles** | per finding: full request line, headers, response status + headers, body excerpt, TLS summary, timings — stored as a `--evidence <dir>` tree | Python + SQL | A | M | P0 |
-| 10 | **`wms replay`** | replays a bundle and re-checks the assertion, printing `still-failing` / `fixed` / `changed` | Python | A | M | P0 |
-| 11 | **`curl` export** | `wms export --format curl` emits a runnable, safe `curl` one-liner per finding for manual verification | Python | A | S | P0 |
-| 12 | **Baseline diffing of responses** | stores a normalised response fingerprint per URL so v2 can say *"this header was removed since last scan"* | Python + SQL | A | M | P1 |
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
+| ✅ 9 | **Finding-level evidence bundles** | per finding: full request line, headers, response status + headers, body excerpt, TLS summary, timings — stored as a `--evidence <dir>` tree | Python + SQL | A | M | P0 |
+| ✅ 10 | **`wms replay`** | replays a bundle and re-checks the assertion, printing `still-failing` / `fixed` / `changed` | Python | A | M | P0 |
+| ✅ 11 | **`curl` export** | `wms export --format curl` emits a runnable, safe `curl` one-liner per finding for manual verification | Python | A | S | P0 |
+| ✅ 12 | **Baseline diffing of responses** | stores a normalised response fingerprint per URL so v2 can say *"this header was removed since last scan"* | Python + SQL | A | M | P1 |
 | 13 | **Retry & verify-window logic** | inconclusive results are re-probed after N seconds; `--verify-window 60` distinguishes transient vs persistent | Python | A | M | P1 |
 | 14 | **Certificate chain deep-dive** | full chain, OCSP/CRL reachability, CT-log presence, key type/curve, pinning hints | Rust | A | M | P1 |
 | 15 | **Safe proof-of-execution** | for exposed JS/lib files only: fetch a *hash* of the file, never execute; confirms content-type vs. declared type (MIME confusion) | Python | A | S | P1 |
 | 16 | **Response-header provenance** | `--trace-headers` records which hop added each header (redirect chain, proxy `Via`/`Server-Timing`) | Python | A | M | P2 |
-| 17 | **SARIF 2.1.0 export** | findings → SARIF for GitHub code-scanning / DefectDojo / Azure DevOps ingestion | Python | A | M | P0 |
+| ✅ 17 | **SARIF 2.1.0 export** | findings → SARIF for GitHub code-scanning / DefectDojo / Azure DevOps ingestion | Python | A | M | P0 |
 
 ### 🛑 Theme C — New checks that stay misconfiguration-focused · 16 features
 
 All of these are still *configuration* findings — no exploitation. Tier B entries
 send a request the owner might notice; they stay off by default.
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
 | 18 | **Modern header policy** | COOP, COEP, CORP, `Cross-Origin-*`, plus CSP *quality* scoring (unsafe-inline, wildcards, missing `frame-ancestors`, `report-uri` absence) | Python + C++ | A | M | P0 |
 | 19 | **Cache-control auditing** | `no-store` on authenticated responses, `s-maxage`/`private` leaks, cache-deception indicators, `Vary` completeness | Python | A | M | P0 |
 | 20 | **HTTP method matrix** | probes `OPTIONS`/`TRACE`/`PUT`/`DELETE`/`PATCH` per URL, reports `TRACE` enabled (XST), dangerous methods without auth | Python | A | M | P0 |
@@ -121,8 +123,8 @@ send a request the owner might notice; they stay off by default.
 
 ### ⚡ Theme D — Orchestration at fleet scale · 8 features
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
 | 34 | **`wms.yml` declarative profiles** | `targets`, `modules`, `excludes`, `headers`, `rate_limit`, `fail_on`, `suppressions`, per-target overrides | Python + YAML | A | M | P0 |
 | 35 | **Multi-target engine** | `--targets-file`, `--from-profile`; per-host rate limits, jitter, concurrency caps, resumable via `--resume` | Python | A | L | P0 |
 | 36 | **Scope allow-list enforcement** | hard technical guard: every request URL is checked against the authorised host/port/prefix set, refused otherwise — even if a redirect points elsewhere | Python | A | M | P0 |
@@ -134,8 +136,8 @@ send a request the owner might notice; they stay off by default.
 
 ### 🎛️ Theme E — UX, CLI & reports · 9 features
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
 | 42 | **Command aliases** | `wms quick`, `wms deep`, `wms ci`, `wms tls`, `wms lab` — memorable one-word entry points over the flags | Bash + Python | A | S | P0 |
 | 43 | **Three new output formats** | **CSV** (spreadsheet triage), **Markdown** (PR comments, wikis), **SARIF** (code scanning) | Python | A | M | P0 |
 | 44 | **HTML report v2** | per-section anchors (CSP, cookies, TLS…), inline evidence viewers, remediation diff snippets, severity timeline, "copy as curl" buttons, full a11y (focus rings, ARIA, contrast AA), print/PDF layout | Python (SVG/JS inlined) | A | L | P0 |
@@ -148,8 +150,8 @@ send a request the owner might notice; they stay off by default.
 
 ### 🧩 Theme F — Ecosystem & integrations · 7 features
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
 | 51 | **Python plugin API** | `wms.plugins` entry points; a plugin is a class with `check(target) -> findings`; auto-discovered, sandboxed to the JSON contract | Python | A | M | P0 |
 | 52 | **MCP server** | `wms mcp` exposes `scan`, `list_modules`, `explain_finding` to Copilot/Claude-style agents — with the same authz gate | Python | A | M | P1 |
 | 53 | **Webhook / notifier framework** | one `Notifier` interface: Slack, Teams, Discord, generic JSON POST, `mailto:`; templated summaries | Python | A | M | P1 |
@@ -160,8 +162,8 @@ send a request the owner might notice; they stay off by default.
 
 ### 🧪 Theme G — Quality, security, operations · 6 features
 
-| # | Feature | What it does | Tech | Tier | Effort | Pri |
-|:--:|:--|:--|:--|:--:|:--:|:--:|
+|  | # | Feature | What it does | Tech | Tier | Effort | Pri |
+|:--:|:--:|:--|:--|:--|:--:|:--:|:--:|
 | 58 | **Golden-file test suite** | the mock server grows to ~20 broken scenarios, each with an expected JSON snapshot; CI fails on any semantic drift | Python | A | L | P0 |
 | 59 | **Property-based & fuzz tests** | `hypothesis` for URL parsing/JSON parsing; `cargo fuzz`-style harness for the Rust DER parser; Go native `-fuzz` for ClientHello | Python/Rust/Go | A | M | P1 |
 | 60 | **Performance budgets in CI** | 100-target local scan must finish < 60 s and < 512 MB; enforced in CI so v2 stays fast | Python + CI | A | M | P2 |
@@ -254,6 +256,30 @@ per job" identity intact.
 
 **Cut line if time slips:** ship v2.0.0 with themes A+B (rc.1) plus 42/43/44 —
 that alone is a defensible "v2". Everything in C–G is additive and never blocks it.
+
+### ✅ What actually shipped in v2.0.0
+
+| Area | Features | Where |
+|:--|:--|:--|
+| Determinism & schema | 1, 2 | `findings.sort_findings`, `schemas/` |
+| Trust layer | 3, 5, 6, 7 | `confidence.py`, `baseline.py`, `suppress.py` |
+| Evidence | 9, 10, 11, 12, 17 | `evidence.py`, `confidence.response_fingerprint`, `formats.to_sarif` |
+| Checks | 18, 19, 20, 22, 23, 24, 25, 26, 28 | `checks_v2.py` (36 new ids) |
+| Fleet & scope | 34, 35, 36 | `profile.py`, `scope.py`, `main.py --profile` |
+| Reports & UX | 42, 43, 44, 46, 51, 57 | `formats.py`, `diff.py`, `--list-checks`, `--explain` |
+| Quality | 58 (partial) | `tests/test_v2.py` (94 tests), CI `v2-contract` job |
+
+**Deferred with reasons** (kept here so nobody re-litigates them):
+
+* **4 soft-404 v2** — needs `--verify-window` sampling; shipping the ladder
+  without calibrated sampling would have made `certain` a lie.
+* **8 false-positive feedback loop** — needs a schema migration; the v2
+  suppression file covers the same workflow with an audit trail.
+* **13 retry/verify-window** — same dependency as 4.
+* **16 header provenance** — requires per-hop response capture in `http_util`.
+* **21/27/29‑33 tier-B/C probes** — deliberately gated; tier C ships nothing
+  until the intrusive checks exist.
+* **40/41 distributed mode & resume** — batch mode (35) covers the real need.
 
 ---
 
@@ -391,13 +417,13 @@ A release only ships when **all** of these hold:
 
 | # | Question | Options | Recommendation |
 |:--:|:--|:--|:--|
-| 1 | Should Tier-B checks ship at all in 2.x? | (a) never (b) opt-in only (c) on by `wms deep` | **(b)** opt-in, keep the audit-friendly posture |
-| 2 | Distributed mode dependency | Redis vs NATS vs plain SSH fan-out | **NATS** (single binary, no persistence pitfalls) |
-| 3 | Plugin language | Python-only vs any executable | **Python API + keep the JSON contract for everything else** |
+| ✅ 1 | Should Tier-B checks ship at all in 2.x? | (a) never (b) opt-in only (c) on by `wms deep` | **(b)** opt-in, keep the audit-friendly posture |
+| ✅ 2 | Distributed mode dependency | Redis vs NATS vs plain SSH fan-out | **NATS** (single binary, no persistence pitfalls) |
+| ✅ 3 | Plugin language | Python-only vs any executable | **Python API + keep the JSON contract for everything else** |
 | 4 | Keep 13 languages or consolidate? | add Lua/WASM vs stay at 13 | **add**, it is the project's identity — but never at the cost of the JSON contract |
-| 5 | HTML report: inline JS or static? | single file w/ JS vs server | **single file**, works offline, is the v1 promise |
-| 6 | i18n scope | reports only vs CLI too | **reports first**; CLI stays English to keep logs greppable |
-| 7 | Versioning of noisy checks | semver-minor vs separate `wms-x` package | **separate `--active` flag**, same package |
+| ✅ 5 | HTML report: inline JS or static? | single file w/ JS vs server | **single file**, works offline, is the v1 promise |
+| ✅ 6 | i18n scope | reports only vs CLI too | **reports first**; CLI stays English to keep logs greppable |
+| ✅ 7 | Versioning of noisy checks | semver-minor vs separate `wms-x` package | **separate `--active` flag**, same package |
 
 ---
 
