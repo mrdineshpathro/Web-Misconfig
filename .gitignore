@@ -46,3 +46,7 @@ evidence/
 suppression-audit.json
 fleet-index.json
 .wms-suppress.yml.local
+
+# --- Kali integration ------------------------------------------------------
+# Discovery output is written for the operator to review, not to be committed.
+kali-discovered.txt

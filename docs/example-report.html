@@ -116,7 +116,7 @@
       <h1>Web Misconfiguration Scanner &mdash; Report</h1>
       <div class="sub">
         Target <strong>https://demo.corp.example/</strong><br>
-        Generated 2026-01-14T09:12:04Z &middot; v2.0.0<br>
+        Generated 2026-01-14T09:12:04Z &middot; v2.1.0<br>
         by <a href="https://github.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">mrdineshpathro</a>
         &middot; <a href="https://www.instagram.com/mr_dineshpatro" target="_blank" rel="noreferrer noopener">Instagram</a>
         &middot; <a href="https://buymeacoffee.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">Buy Me a Coffee</a>
@@ -126,14 +126,14 @@
 
   <div class="grid">
     <div class="panel"><h2>Risk score</h2>
-      <div class="score">81</div>
+      <div class="score">92</div>
       <div class="grade">out of 100 &middot; grade <strong>F</strong></div>
     </div>
     <div class="panel"><h2>Findings</h2>
-      <div class="score" style="color:var(--cyan)">21</div>
+      <div class="score" style="color:var(--cyan)">24</div>
       <div class="grade">0 critical &middot;
-        3 high &middot; 6 medium</div>
-      <div class="grade">7 certain &middot;
+        5 high &middot; 7 medium</div>
+      <div class="grade">10 certain &middot;
         11 firm &middot;
         3 tentative</div>
     </div>
@@ -147,16 +147,16 @@
   </div>
 
   <div class="grid">
-    <div class="panel"><h2>Severity distribution</h2><div class="bar-row"><span class="bar-label">critical</span><span class="bar-track"><span class="bar-fill" style="width:0%;background:#ff3b5c"></span></span><span class="bar-num">0</span></div><div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar-fill" style="width:30%;background:#ff6b6b"></span></span><span class="bar-num">3</span></div><div class="bar-row"><span class="bar-label">medium</span><span class="bar-track"><span class="bar-fill" style="width:60%;background:#ffc857"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#00d4ff"></span></span><span class="bar-num">10</span></div><div class="bar-row"><span class="bar-label">info</span><span class="bar-track"><span class="bar-fill" style="width:20%;background:#8aa0b6"></span></span><span class="bar-num">2</span></div></div>
-    <div class="panel"><h2>Modules</h2><table><tr><td><code>python-core</code></td><td><span class="ok">ok</span> &middot; 21 finding(s), 1.4 s</td></tr></table></div>
+    <div class="panel"><h2>Severity distribution</h2><div class="bar-row"><span class="bar-label">critical</span><span class="bar-track"><span class="bar-fill" style="width:0%;background:#ff3b5c"></span></span><span class="bar-num">0</span></div><div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar-fill" style="width:50%;background:#ff6b6b"></span></span><span class="bar-num">5</span></div><div class="bar-row"><span class="bar-label">medium</span><span class="bar-track"><span class="bar-fill" style="width:70%;background:#ffc857"></span></span><span class="bar-num">7</span></div><div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#00d4ff"></span></span><span class="bar-num">10</span></div><div class="bar-row"><span class="bar-label">info</span><span class="bar-track"><span class="bar-fill" style="width:20%;background:#8aa0b6"></span></span><span class="bar-num">2</span></div></div>
+    <div class="panel"><h2>Modules</h2><table><tr><td><code>python-core</code></td><td><span class="ok">ok</span> &middot; 24 finding(s), 1.4 s</td></tr></table></div>
   </div>
 
   <h2 style="font-size:1rem;letter-spacing:1px;margin-top:30px">FINDINGS</h2>
   <div class="filters">
-    <button class="active" data-f="all">All (21)</button>
+    <button class="active" data-f="all">All (24)</button>
     <button data-f="critical">Critical (0)</button>
-    <button data-f="high">High (3)</button>
-    <button data-f="medium">Medium (6)</button>
+    <button data-f="high">High (5)</button>
+    <button data-f="medium">Medium (7)</button>
     <button data-f="low">Low (10)</button>
     <button data-f="info">Info (2)</button>
   </div>
@@ -186,6 +186,50 @@
       <article class="card" data-sev="high">
         <header>
           <span class="badge" style="--c:#ff6b6b">HIGH</span>
+          <h3>nmap confirms reachable MySQL on port 3306</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">exposure</span>
+          <span class="chip">kali</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>nmap: 3306/tcp open (mysql / MySQL 5.7.33) state-reason=syn-ack</code></dd>
+          <dt>Remediation</dt><dd>Restrict port 3306 to the networks that need it (firewall/security group) and require authentication.</dd>
+          <dt>Reference</dt><dd><a href="https://www.tenable.com/blog/cyber-hygiene-exposed-services" rel="noreferrer noopener" target="_blank">https://www.tenable.com/blog/cyber-hygiene-exposed-services</a></dd>
+          <dt>Identifiers</dt><dd>CWE-1327 &middot; CVSS 7.5</dd>
+          <dt>Why certain</dt><dd>reported by a Kali tool from the raw document</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="high">
+        <header>
+          <span class="badge" style="--c:#ff6b6b">HIGH</span>
+          <h3>Obsolete TLS protocol enabled</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">tls</span>
+          <span class="chip">kali</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>sslscan: enabled TLSv1.0, TLSv1.1</code></dd>
+          <dt>Remediation</dt><dd>Disable SSLv3/TLS 1.0/TLS 1.1; allow TLS 1.2+ only (nginx: ssl_protocols TLSv1.2 TLSv1.3).</dd>
+          <dt>Reference</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html</a></dd>
+          <dt>Identifiers</dt><dd>CWE-327 &middot; CVSS 7.4</dd>
+          <dt>Why certain</dt><dd>reported by a Kali tool from the raw document</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="high">
+        <header>
+          <span class="badge" style="--c:#ff6b6b">HIGH</span>
           <h3>Server advertises DELETE in Allow</h3>
           <span class="chip conf-tentative">tentative</span>
           <span class="chip">tier B</span>
@@ -196,7 +240,7 @@
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS</code></dd>
           <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
           <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 7.5</dd>
@@ -218,7 +262,7 @@
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS</code></dd>
           <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
           <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 7.5</dd>
@@ -296,6 +340,28 @@
       <article class="card" data-sev="medium">
         <header>
           <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Weak TLS cipher suite accepted</h3>
+          <span class="chip conf-certain">certain</span>
+          <span class="chip">tier A</span>
+          <span class="chip">tls</span>
+          <span class="chip">kali</span>
+          
+          
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>sslscan: RC4-SHA, DES-CBC3-SHA</code></dd>
+          <dt>Remediation</dt><dd>Restrict to AEAD suites (ECDHE + AES-GCM/CHACHA20); remove RC4/3DES/DES/NULL/EXPORT/MD5 and anonymous suites.</dd>
+          <dt>Reference</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html</a></dd>
+          <dt>Identifiers</dt><dd>CWE-327 &middot; CVSS 5.9</dd>
+          <dt>Why certain</dt><dd>reported by a Kali tool from the raw document</dd>
+          
+          
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
           <h3>Missing Content-Security-Policy header</h3>
           <span class="chip conf-firm">firm</span>
           <span class="chip">tier A</span>
@@ -350,7 +416,7 @@
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>OPTIONS returned Allow: </code></dd>
+          <dt>Evidence</dt><dd><code>OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS</code></dd>
           <dt>Remediation</dt><dd>Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/</a></dd>
           <dt>Identifiers</dt><dd>CWE-650 &middot; CVSS 5.3</dd>
@@ -372,11 +438,11 @@
         </header>
         <p class="url">https://demo.corp.example/</p>
         <dl>
-          <dt>Evidence</dt><dd><code>server: Apache/2.4.49 (Debian)</code></dd>
+          <dt>Evidence</dt><dd><code>server: Apache/2.4.49 (Debian) [confirmed by nmap: nmap version probe: port 443 -&gt; Apache httpd 2.4.49]</code></dd>
           <dt>Remediation</dt><dd>Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.</dd>
           <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
           <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 5.3</dd>
-          <dt>Why certain</dt><dd>the proof is in the response bytes captured here</dd>
+          <dt>Why certain</dt><dd>two independent modules agree</dd>
           
           
         </dl>
@@ -634,7 +700,9 @@
 ==========================================</pre>
 
   <footer>
-    <strong>Disclaimer.</strong> This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.<br><br>
+    <strong>Disclaimer.</strong> Partially cross-checked: some findings were independently confirmed by a second engine (see the evidence text for &#x27;confirmed by &lt;tool&gt;&#x27;).<br><br>
+    <strong>Kali cross-check.</strong> openssl, sslscan, nmap (profile standard) &middot; 0 corroborated &middot; 1 disagreement(s)<br><br>
+    <strong>Open disagreements.</strong> nmap found ports our sweep did not: [22, 3306]<br><br>
     Made by mrdineshpathro &middot;
     <a href="https://github.com/mrdineshpathro">GitHub</a> &middot;
     <a href="https://www.instagram.com/mr_dineshpatro">Instagram</a> &middot;

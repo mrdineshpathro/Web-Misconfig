@@ -1,6 +1,7 @@
 # 🔧 Kali Linux Integration Plan — putting Kali's tools *inside* the scanner
 
-**Status:** plan · **Target release:** v2.1.0 (integration) → v2.2.0 (native matchers)
+**Status:** ✅ **SHIPPED in v2.1.0** (K1 + K2 + K3 implemented — see §12)
+**Release:** v2.1.0 · **Original target:** v2.1.0 (integration) → v2.2.0 (native matchers)
 **Branch:** `arena/d49a92ac-web-misconfig` · **Baseline:** v2.0.0 (`1b43d9c`)
 
 ---
@@ -359,3 +360,48 @@ if a parser fixture stops matching, the build fails with a readable annotation.
    documented manual verifier?
 5. **Package name** — `--kali` vs `--kali-tools` vs a neutral `--third-party`
    (so non-Kali distros are not second-class citizens)?
+
+---
+
+## 12. ✅ What actually shipped (v2.1.0)
+
+All three phases landed in one release. The plan above is left intact as the
+design record; this section is the audit of what exists in the tree.
+
+| Planned | Shipped as | Notes |
+|:--|:--|:--|
+| K1.1 policy | `wmscore/kali/policy.py` | classes 1–5; 6 executable tools, 10 refused; frozen argv for `quick`/`standard`/`deep` |
+| K1.2 exec | `wmscore/kali/exec.py` | argv-only, `shell=False`, scrubbed env, hard timeout, **8 MiB cap enforced at the pipe** (a flooding tool is killed, not buffered), raw output retention, URL credentials stripped |
+| K1.3 parsers | `wmscore/kali/parsers.py` | nmap XML, sslscan XML, testssl JSON, whatweb JSON, openssl text — all pure functions, fixtures in `tests/fixtures/kali/` |
+| K1.4 tools | `execute()` / `merge()` | nmap + TLS waterfall (sslscan → testssl.sh → openssl) with engine precedence |
+| K1.5 CLI | `--kali`, `--kali-profile`, `--kali-tools`, `--kali-timeout`, `--list-kali`, `--no-kali` | `report.kali` block + `corroboration` + per-report disclosure sentence |
+| K1.6 evidence | `<evidence>/kali/<tool>-<ts>.xml` | referenced from `report.kali.tools[].raw` |
+| K1.7 docs | `docs/KALI.md`, README section, this file | |
+| K2 reconcile | `wmscore/kali/reconcile.py` | corroborate / create-from-table / enrich / **disagree** (`kali.disagreements[]` + `DISAGREEMENTS` block) |
+| K2 discovery | `--kali-discover`, `--kali-max-hosts` | writes `kali-discovered.txt` as proposals; **never auto-scans** |
+| K2 whatweb | `KALI-TECH-DETECTED` | info only, no CVE claims |
+| K3 proof-of-absence | nmap evidence on `PORT-OPEN`/`BANNER-*` | a port nmap confirms open is `certain`, with nmap's argv + raw XML attached |
+| K3 testssl | `--kali-profile deep` | grade recorded in `kali.tech.tls_grade` |
+
+**Tests:** `tests/test_kali.py` — 61 tests (policy table, parser fixtures,
+exec with fake hanging/flooding/failing tools, reconcile, end-to-end with fake
+nmap/sslscan), plus a CI job `kali-integration` that installs a real nmap and
+scans **only** the local mock server.
+
+**Deliberate deviations from the plan**
+
+1. **`whatweb` and `nmap -sn` are class 2 (tier B)** and therefore need
+   `--kali-discover`, not merely `--active`. Discovery touches hosts you did not
+   type, so it gets its own explicit flag.
+2. **No `--kali-args`.** The plan offered it for class-3 verifiers; it was cut
+   because any free-text flag channel defeats the frozen-argv guarantee. Manual
+   verifiers live in `docs/KALI.md` as copy-paste recipes instead.
+3. **TLS tools are skipped on plain-HTTP targets** with a stated reason rather
+   than producing three engine errors that look like integration bugs.
+4. **`corroboration` is `partial` when a Kali tool ran but corroborated
+   nothing** — the report is no longer single-engine at that point, and saying
+   otherwise would understate the work done.
+5. **The clue that came out of testing:** `subprocess.run(capture_output=True)`
+   buffers a flooding tool before any cap can apply, so `exec` streams both
+   pipes through threads and kills the child at 8 MiB. That was a real
+   vulnerability in the first implementation, caught by a test.

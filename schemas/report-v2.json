@@ -11,6 +11,13 @@
     "confidence_summary": {
       "type": "object"
     },
+    "corroboration": {
+      "enum": [
+        "none",
+        "partial",
+        "strong"
+      ]
+    },
     "edge": {
       "type": [
         "object",
@@ -123,6 +130,54 @@
         "D",
         "E",
         "F"
+      ]
+    },
+    "kali": {
+      "properties": {
+        "corroborated": {
+          "type": "array"
+        },
+        "created": {
+          "type": "array"
+        },
+        "disagreements": {
+          "type": "array"
+        },
+        "discovered": {
+          "type": "array"
+        },
+        "discovery": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "profile": {
+          "enum": [
+            "quick",
+            "standard",
+            "deep"
+          ]
+        },
+        "skipped": {
+          "type": "array"
+        },
+        "tech": {
+          "type": "object"
+        },
+        "tools": {
+          "type": "array"
+        },
+        "tools_run": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": [
+        "object",
+        "null"
       ]
     },
     "modules": {

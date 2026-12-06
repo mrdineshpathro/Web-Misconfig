@@ -6,5 +6,5 @@ fresh Kali install with no pip dependencies. All third-party language modules
 subprocess and must emit JSON on stdout.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 TOOL_NAME = "Web Misconfiguration Scanner"

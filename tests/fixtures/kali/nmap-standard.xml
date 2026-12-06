@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<nmaprun scanner="nmap" args="nmap -Pn -T3 -sV --version-light --top-ports 100 -oX - https://demo.corp.example/" start="1767225600" startstr="Thu Jan  1 00:00:00 2026" version="7.94" xmloutputversion="1.05">
+<scaninfo type="syn" protocol="tcp" numservices="100" services="21,22,25,80,443,445,3306,8080"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1767225601" endtime="1767225630">
+<status state="up" reason="user-set"/>
+<address addr="203.0.113.10" addrtype="ipv4"/>
+<hostnames>
+<hostname name="demo.corp.example" type="user"/>
+</hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="52"/><service name="ssh" product="OpenSSH" version="8.4p1 Debian 5+deb11u1" ostype="Linux" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack" reason_ttl="52"/><service name="http" product="Apache httpd" version="2.4.49" tunnel="ssl" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="3306"><state state="open" reason="syn-ack" reason_ttl="52"/><service name="mysql" product="MySQL" version="5.7.33" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="8080"><state state="closed" reason="reset" reason_ttl="52"/><service name="http-proxy" method="table" conf="3"/></port>
+</ports>
+<times srtt="412" rttvar="120" to="100000"/>
+</host>
+<runstats><finished time="1767225631" timestr="Thu Jan  1 00:00:31 2026" summary="Nmap done" elapsed="31.02" exit="success"/><hosts up="1" down="0" total="1"/></runstats>
+</nmaprun>

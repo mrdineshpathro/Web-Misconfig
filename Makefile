@@ -45,7 +45,7 @@ OFF   := \033[0m
 
 .PHONY: all c cpp go rust asm portcheck timing pathfinder tlscheck banner \
         check test lint clean distclean dist logo help catalogue schemas \
-        example-report
+        example-report kali-check
 
 # Friendly aliases so `make timing` / `make tlscheck` work like the module names.
 portcheck: c
@@ -159,19 +159,10 @@ schemas:
 example-report: all
 	@$(PYTHON) tools/build_example_report.py
 
-lint:
-	@printf '$(CYAN)[lint]$(OFF) python\n'
-	@$(PYTHON) -m compileall -q main.py wmscore tests && echo "  python ok"
-	@printf '$(CYAN)[lint]$(OFF) perl\n'
-	@command -v perl >/dev/null && perl -c modules/robots/robots_parser.pl || echo "  perl not installed"
-	@printf '$(CYAN)[lint]$(OFF) node\n'
-	@command -v node >/dev/null && node --check modules/jscheck/jscheck.js && echo "  node ok" || echo "  node not installed"
-	@printf '$(CYAN)[lint]$(OFF) ruby\n'
-	@command -v ruby >/dev/null && ruby -c modules/cors/cors_check.rb || echo "  ruby not installed"
-	@printf '$(CYAN)[lint]$(OFF) php\n'
-	@command -v php >/dev/null && php -l modules/php/phpcheck.php || echo "  php not installed"
-	@printf '$(CYAN)[lint]$(OFF) shell\n'
-	@command -v shellcheck >/dev/null && shellcheck -S warning install.sh modules/banner/banner.sh tests/*.sh || echo "  shellcheck not installed"
+# Kali integration: policy gate, no-shell guarantee and the offline suite.
+# The checks live in a script so the Makefile keeps its plain recipe syntax.
+kali-check:
+	@./tools/kali_check.sh
 
 logo:
 	@$(PYTHON) -m wmscore.logo

@@ -16,6 +16,8 @@
 #    sudo ./install.sh                 # full install (recommended)
 #    sudo ./install.sh --minimal       # python + C/C++ only
 #    sudo ./install.sh --no-apt        # skip apt (offline / already installed)
+#    sudo ./install.sh --with-kali     # also install nmap, sslscan, whatweb
+#                                      #   (read-only cross-check tools, opt-in)
 #    sudo ./install.sh --prefix /opt   # install location (default: repo dir)
 #    ./install.sh --help
 #
@@ -58,6 +60,7 @@ PREFIX=""
 for arg in "$@"; do
     case "$arg" in
         --minimal)      MINIMAL=1 ;;
+        --with-kali)    WITH_KALI=1 ;;
         --no-apt)       DO_APT=0 ;;
         --no-launcher)  SKIP_LAUNCHER=1 ;;
         --prefix)       shift; PREFIX="${1:-}" ;;   # handled below as well
@@ -89,6 +92,7 @@ if [ -r /etc/os-release ]; then
     . /etc/os-release
     OS_ID="${ID:-unknown}"; OS_NAME="${PRETTY_NAME:-unknown}"
 fi
+WITH_KALI="${WITH_KALI:-0}"
 if [ "$OS_ID" = "kali" ]; then
     ok "Kali Linux detected ($OS_NAME)"
 elif [ "$OS_ID" = "debian" ] || [ "$OS_ID" = "ubuntu" ] || [ "$OS_ID" = "parrot" ]; then
@@ -109,6 +113,37 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 ok "python3 $(python3 -c 'import platform;print(platform.python_version())')"
+
+# ------------------------------------------------- 1b. Kali cross-check tools
+# These are READ-ONLY corroborators (nmap, sslscan, whatweb). They are never
+# installed silently: we detect, report, and only install with --with-kali.
+step "Checking Kali cross-check tools (optional)"
+KALI_TOOLS=(nmap sslscan whatweb)
+KALI_MISSING=()
+for tool in "${KALI_TOOLS[@]}"; do
+    if command -v "$tool" >/dev/null 2>&1; then
+        ok "$tool found"
+    else
+        KALI_MISSING+=("$tool")
+    fi
+done
+if [ "${#KALI_MISSING[@]}" -gt 0 ]; then
+    if [ "$WITH_KALI" -eq 1 ] && [ "$DO_APT" -eq 1 ]; then
+        ok "installing: ${KALI_MISSING[*]}"
+        apt-get update -qq || true
+        for pkg in "${KALI_MISSING[@]}"; do
+            if apt-get install -y -qq --no-install-recommends "$pkg" >/dev/null 2>&1; then
+                ok "$pkg installed"
+            else
+                warn "could not install $pkg (the scanner works without it)"
+            fi
+        done
+    else
+        warn "missing: ${KALI_MISSING[*]} (the scanner works without them)"
+        warn "enable cross-checks with: sudo ./install.sh --with-kali"
+    fi
+fi
+warn "refused by policy, never installed or run: sqlmap nikto nuclei hydra msf"
 
 # ------------------------------------------------------------- 2. apt packages
 REQUIRED_PKGS=(

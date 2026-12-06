@@ -6,15 +6,16 @@
 
 **A modular, multi-language web misconfiguration auditor for Kali Linux.**
 
-Safe · Non-destructive · JSON-contract modules · **79 checks** · **6 report formats** · **three safety tiers**
+Safe · Non-destructive · JSON-contract modules · **85 checks** · **6 report formats** · **three safety tiers** · **Kali cross-checks**
 
 [![Version](https://img.shields.io/badge/version-2.0.0-00FF9C?style=for-the-badge&labelColor=0A1220)](https://github.com/mrdineshpathro/Web-Misconfig/releases)
 [![License](https://img.shields.io/badge/license-MIT-00D4FF?style=for-the-badge&labelColor=0A1220)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Kali%20%7C%20Debian-00FF9C?style=for-the-badge&labelColor=0A1220)](#-installation-on-kali-linux)
 [![Python](https://img.shields.io/badge/python-3.9%2B-00D4FF?style=for-the-badge&labelColor=0A1220)](#-requirements)
-[![Tests](https://img.shields.io/badge/tests-143%20unit%20%2B%20CI%20matrix-00FF9C?style=for-the-badge&labelColor=0A1220)](#-testing)
+[![Tests](https://img.shields.io/badge/tests-202%20unit%20%2B%20CI%20matrix-00FF9C?style=for-the-badge&labelColor=0A1220)](#-testing)
 [![Languages](https://img.shields.io/badge/languages-13-00D4FF?style=for-the-badge&labelColor=0A1220)]
-[![Checks](https://img.shields.io/badge/checks-79-00FF9C?style=for-the-badge&labelColor=0A1220)](rules/catalogue.json)
+[![Checks](https://img.shields.io/badge/checks-85-00FF9C?style=for-the-badge&labelColor=0A1220)](rules/catalogue.json)
+[![Kali](https://img.shields.io/badge/kali-nmap%20%C2%B7%20sslscan%20%C2%B7%20openssl-00D4FF?style=for-the-badge&labelColor=0A1220)](#-kali-linux-cross-checks)
 [![Formats](https://img.shields.io/badge/formats-TEXT%20%C2%B7%20JSON%20%C2%B7%20HTML%20%C2%B7%20CSV%20%C2%B7%20MD%20%C2%B7%20SARIF-00D4FF?style=for-the-badge&labelColor=0A1220)](#-reports)
 
 [🚀 Quick start](#-quick-start-60-seconds) ·
@@ -25,6 +26,7 @@ Safe · Non-destructive · JSON-contract modules · **79 checks** · **6 report 
 [📊 Reports](#-reports) ·
 [🧠 Confidence](#-confidence-why-you-can-trust-a-finding) ·
 [🎚️ Tiers](#-safety-tiers) ·
+[🔧 Kali](#-kali-linux-cross-checks) ·
 [🗺️ Roadmap](#-roadmap) ·
 [🧪 Tests](#-testing) ·
 [⚖️ Legal](#-legal-disclaimer)
@@ -62,7 +64,11 @@ webmisconfig -u https://example.com
 # 5️⃣ get a shareable report
 webmisconfig -u https://example.com --i-have-permission -o reports/report.html
 
-# 6️⃣ v2: only what changed since last week, with evidence you can replay
+# 6️⃣ cross-check your findings with Kali's read-only tools (optional)
+sudo ./install.sh --with-kali
+webmisconfig -u https://example.com --i-have-permission --kali
+
+# 7️⃣ v2: only what changed since last week, with evidence you can replay
 webmisconfig -u https://example.com --i-have-permission \
   --baseline reports/last.json --suppress .wms-suppress.yml \
   --evidence evidence/ -o reports/today.sarif
@@ -244,6 +250,26 @@ python3 main.py -u https://app.example.com \
 </tr>
 </table>
 
+### 🔧 Kali cross-checks (`--kali`)
+
+Fourth-engine problem: *"how do you know?"* With `--kali`, Kali's read-only
+tools re-prove what we found. `nmap` corroborates ports and service banners,
+`sslscan`/`openssl` corroborate TLS, and **disagreements are printed, not
+resolved in our favour**.
+
+```bash
+sudo ./install.sh --with-kali          # nmap, sslscan, whatweb (opt-in)
+python3 main.py -u https://target --i-have-permission --kali
+python3 main.py --list-kali            # registry: what runs, what is refused, why
+```
+
+Frozen argv per profile (`-T3`, TCP only, no NSE), `shell=False` enforced by
+test, scope checked before every tool, 8 MiB pipe cap, raw XML kept as
+evidence. `sqlmap`, `nikto`, `gobuster`, `hydra` are refused **by policy** —
+they are in the registry only so the refusal is explicit.
+
+📘 **[docs/KALI.md](docs/KALI.md)** · **[docs/KALI-INTEGRATION-PLAN.md](docs/KALI-INTEGRATION-PLAN.md)**
+
 ### 📤 Six report formats, one source of truth
 
 | Format | Extension | Best for |
@@ -309,6 +335,11 @@ request body. 🛑
 | 🏷️ | **Verbose banners** leaking `Apache/2.4.49`, `PHP/7.4`, … | low | python-core + 🇨➕➕ + 🪟 |
 | 🔁 | **No HTTP → HTTPS redirect** (or a temporary / non-HTTPS one) | low → high | python-core, 🇨➕➕ |
 | 🗺️ | **Exposed JavaScript source maps** + hard-coded secrets (redacted) | info → critical | 🟢 Node.js |
+
+**Kali cross-checks** 🔧 (`--kali`, opt-in) — nmap re-proves ports and service
+banners, sslscan/openssl re-prove TLS, and disagreements between our engine and
+theirs are printed in the report instead of being resolved in our favour. Six
+`KALI-*` ids; the offensive tools are refused by policy.
 
 **Bonus telemetry** 🎁 — open administrative ports (🇨), response-timing
 stability (🇨➕➕), robots/sitemap disclosure + `security.txt` (🐪).
@@ -493,7 +524,95 @@ python3 main.py --show-stats
 | `--init {suppress,profile,authz}` | 🪄 write a documented starter file |
 | `--progress MODE` | 📶 `auto` · `plain` (log-friendly) · `none` |
 
+### 🔧 Kali flags
+
+| Option | Meaning |
+|:--|:--|
+| `--kali` | cross-check with installed read-only tools (class 1) |
+| `--kali-profile P` | `quick` · `standard` (default) · `deep` — frozen argv, not flags |
+| `--kali-tools T …` | restrict to specific tools, e.g. `nmap sslscan` |
+| `--kali-timeout S` | per-tool timeout (default `180`) |
+| `--kali-discover` | tier B: `nmap -sn` + `whatweb`; writes **proposals** to `kali-discovered.txt` |
+| `--kali-max-hosts N` | discovery cap (default `32`) |
+| `--no-kali` | kill switch, overrides a profile setting |
+| `--list-kali` | print the registry: class, tier, install state, exact argv, refusals |
+
 **Exit codes:** `0` ✅ success · `1` ❌ usage/target error · `2` 🚦 threshold hit · `130` 🛑 interrupted.
+
+---
+
+## 🔧 Kali Linux cross-checks
+
+v2 made every finding state its **confidence**. Kali integration attacks the
+next question: *"how do you know?"* — by re-proving findings with a second,
+independent engine and by printing what it disagrees with.
+
+> [!NOTE]
+> **Cross-check, not scanner-merge.** Nothing here turns this into a
+> vulnerability scanner. No payloads, no brute force, no exploitation, and the
+> offensive tools are refused by policy even if you ask for them.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🟢 Class 1 — corroborators (always safe)
+`nmap` · `sslscan` · `openssl` · `testssl.sh`
+
+Read-only, single target, frozen argv. They upgrade our findings to `certain`
+and attach the raw XML as evidence.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔵 Class 2 — discovery (opt-in)
+`nmap -sn` · `whatweb`
+
+Enumeration only, capped at 32 hosts. Discovered hosts are written to
+`kali-discovered.txt` as **proposals** — nothing is scanned until you approve it.
+
+</td>
+</tr>
+</table>
+
+```text
+$ python3 main.py -u https://demo.corp.example --i-have-permission --kali
+[+] kali[standard]: ran openssl, sslscan, nmap · 4 corroborated · 2 new · 1 disagreement(s)
+[!] kali disagreement: nmap found ports our sweep did not: [3306]
+...
+  Corroboration   : strong
+  DISAGREEMENTS (our engine vs Kali tooling - both answers shown)
+  --------------------------------------------------------------------------
+    topic      : ports
+    our view   : [443]
+    tool view  : [22, 443, 3306]
+    detail     : nmap found ports our sweep did not: [3306]
+```
+
+**What ships in the report**
+
+| Field | Meaning |
+|:--|:--|
+| `kali.tools_run` / `kali.tools[]` | what ran, with the exact argv, duration, bytes and raw file |
+| `kali.corroborated` | findings upgraded to `certain` by a second engine |
+| `kali.created` | new `KALI-*` findings from a fixed mapping table |
+| `kali.disagreements` | where the two engines disagree — shown, never resolved silently |
+| `kali.skipped` | every tool that did **not** run, and why (`apt install …`) |
+| `corroboration` | `none` · `partial` · `strong` — printed in the report disclaimer |
+
+**Safety, enforced by tests (not prose)**
+
+* frozen argv per profile — no `-T4/-T5`, no UDP, no `--script`, ever;
+* `shell=False` everywhere; a test greps the package and fails the build;
+* scope guard consulted before any tool starts;
+* hard timeout, 8 MiB pipe cap (a flooding tool is killed, not buffered),
+  scrubbed environment, URL credentials stripped;
+* `sqlmap`/`hydra`/`metasploit`/`wpscan`/`responder` are **refused** — their
+  entries exist only so the refusal is auditable.
+
+📘 **[docs/KALI.md](docs/KALI.md)** for the full guide (profiles, manual
+verifier recipes, troubleshooting, how to add a tool) ·
+**[docs/KALI-INTEGRATION-PLAN.md](docs/KALI-INTEGRATION-PLAN.md)** for the design.
 
 ---
 
@@ -745,6 +864,7 @@ Web-Misconfig/
 │   ├── http_util.py  logo.py  report.py  runner.py  target.py
 │   ├── confidence.py  suppress.py  baseline.py  scope.py
 │   ├── profile.py  evidence.py  formats.py  diff.py  schemas.py
+│   └── kali/          # policy · exec · parsers · reconcile (Kali tools)
 ├── 🧩 modules/
 │   ├── 🇨 portcheck/portcheck.c        🇨➕➕ timing/timing.cpp
 │   ├── 🐹 pathfinder/pathfinder.go     🦀 tlscheck/tlscheck.rs
@@ -756,7 +876,7 @@ Web-Misconfig/
 ├── 🧾 schemas/                 # report-v2 · finding-v2 · evidence-v1
 ├── 🛠️ tools/                   # catalogue · example-report · annotations
 ├── 🐚 install.sh        🔨 Makefile
-├── 🧪 tests/            # 143 unit tests + mock server + JSON contract checker
+├── 🧪 tests/            # 202 unit tests + kali fixtures + mock server
 ├── 🎨 logo/             # SVG + 4K PNG branding
 ├── 📚 docs/             # DISCLAIMER · MODULES · RUNNING · ROADMAP v2 · examples
 └── 🤖 .github/workflows/ci.yml
@@ -767,7 +887,7 @@ Web-Misconfig/
 ## 🧪 Testing
 
 ```bash
-make test              # 🧪 143 offline unit tests (no network, no root)
+make test              # 🧪 202 offline unit tests (no network, no root)
 make check             # ✅ builds what it can, then validates every module's JSON
 make lint              # 🧹 shellcheck · perl -c · node --check · ruby -c · php -l
 make catalogue         # 📖 regenerate + verify rules/catalogue.json
@@ -779,7 +899,9 @@ make example-report    # 📸 rebuild docs/example-report.* from the mock server
 |:--|:--|
 | `tests/test_scan.py` | v1 core: checks, dedupe, scoring, report writers, DB, modules |
 | `tests/test_v2.py` | suppression · baseline · confidence · profile · scope · evidence · formats · SARIF · schemas · catalogue · every v2 check pack · CLI guards |
+| `tests/test_kali.py` | tool policy (class 4/5 unreachable), parsers on fixtures, exec safety (timeout/flood/nonzero exit), reconcile (corroborate/create/disagree), end-to-end with fake tools |
 | CI `v2-contract` job | catalogue freshness, schema drift, all six formats, suppress+baseline+evidence round-trip, batch mode |
+| CI `kali-integration` job | policy gate, `shell=True` grep, real nmap install, local mock end-to-end (never a public host) |
 
 The mock server is a *deliberately* broken site — exposed `.git`, `.env`,
 `backup.zip`, wildcard CORS, insecure cookies, a source map and a fake AWS key:
@@ -818,7 +940,9 @@ hand to a customer. ✅
 - 📖 Generated check catalogue (79 checks)
 - 🧾 JSON Schemas for report/finding/evidence
 - 🛡️ 16 new check families, tier B method matrix
-- 🧪 143 tests + a dedicated CI contract job
+- 🔧 Kali cross-checks: nmap/sslscan/openssl corroboration, disagreement
+  reporting, discovery proposals, `--list-kali` (K1+K2+K3)
+- 🧪 198 tests + dedicated CI contract and kali-integration jobs
 
 </td>
 <td width="50%" valign="top">

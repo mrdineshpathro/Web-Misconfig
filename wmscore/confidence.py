@@ -148,6 +148,12 @@ def assign(findings: List[Finding], edge: Optional[Dict[str, object]] = None,
             f.hint = "two independent modules agree"
             continue
 
+        if f.module == "kali":
+            # a Kali finding is already second-engine evidence: never overwrite
+            # its hint with the generic "absence observed once" boilerplate
+            f.hint = f.hint or "reported by a Kali tool from the raw document"
+            continue
+
         if f.id.startswith(DIRECT_PREFIXES):
             f.confidence = "certain"
             f.hint = f.hint or "the proof is in the response bytes captured here"
@@ -174,3 +180,42 @@ def upgrade_from_corroboration(findings: List[Finding], module_names: List[str])
         if "[confirmed by" in f.evidence:
             f.confidence = "certain"
             f.hint = "two independent modules agree"
+
+
+# --------------------------------------------------------------------------
+# Corroboration degree (feature: how much of this report was cross-checked?)
+# --------------------------------------------------------------------------
+CORROBORATION_LEVELS = ("none", "partial", "strong")
+
+
+def corroboration_degree(findings: List[Finding], kali_active: bool = False) -> str:
+    """How much of the report was independently confirmed by a second engine.
+
+    ``none``    - nothing was cross-checked (the honest default)
+    ``partial`` - some findings were corroborated
+    ``strong``  - the majority of findings carry second-engine evidence
+    """
+    if not findings:
+        return "none"
+    corroborated = [f for f in findings if "[confirmed by" in f.evidence]
+    if not corroborated:
+        # a Kali tool did run and produced findings, so the report is not a
+        # single-engine view even if nothing was upgraded
+        return "partial" if kali_active else "none"
+    return "strong" if len(corroborated) * 2 >= len(findings) else "partial"
+
+
+DISCLOSURE_TEXT = {
+    "none": ("Single-engine scan: every finding comes from this tool's own "
+             "requests. Run with --kali to corroborate findings with Kali's "
+             "read-only tools (nmap, sslscan, openssl)."),
+    "partial": ("Partially cross-checked: some findings were independently "
+                "confirmed by a second engine (see the evidence text for "
+                "'confirmed by <tool>')."),
+    "strong": ("Strongly corroborated: the majority of findings were "
+               "independently confirmed by a second engine."),
+}
+
+
+def disclosure(degree: str) -> str:
+    return DISCLOSURE_TEXT.get(degree, DISCLOSURE_TEXT["none"])

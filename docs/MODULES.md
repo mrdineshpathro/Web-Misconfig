@@ -244,3 +244,25 @@ Two extra fields are accepted (both optional) and one is computed:
 **Adding a check to the catalogue.** Any new id must appear in
 `rules/catalogue.json`; run `make catalogue` (and `python3 tools/build_catalogue.py
 --check` in CI will fail if you forget).
+
+---
+
+## Kali tools are not modules (and that is deliberate)
+
+`wmscore/kali/` is a *separate* layer, not an entry in `SPECS`. Modules are
+first-party code that emits findings; Kali tools are third-party binaries whose
+output we parse and reconcile. Keeping them apart means:
+
+* the module contract (one JSON object on stdout, graceful skip) stays simple;
+* `main.py --list-modules` never implies that `nmap` is bundled;
+* the policy gate (class 1/2 only, frozen argv, `shell=False`) has a single
+  place to live and a single place to test.
+
+A finding produced by the Kali layer carries `module: "kali"` and, when it
+corroborates ours, the literal text `[confirmed by <tool>: …]` inside
+`evidence`. That string is what `confidence.corroboration_degree()` counts, and
+what the report's "Corroboration" line summarises.
+
+**Add a Kali tool** (see `docs/KALI.md` §7): one `Tool` entry with frozen argv,
+one pure parser, one fixed mapping table in `reconcile.py`, one fixture and one
+test. Nothing that needs free-text flags will pass the policy test.

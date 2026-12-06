@@ -50,6 +50,24 @@ V2_META = {
     "ERROR-APACHE-DEFAULT": ("low", "errors"),
 }
 
+# Kali integration ids. Every one of these is produced from a *raw tool
+# document* by a fixed mapping table (wmscore/kali/reconcile.py) - never from
+# free-text interpretation.
+KALI_META = {
+    "KALI-PORT-ADDITIONAL": ("nmap confirms a reachable privileged service",
+                             "high", "nmap", "kali", "A"),
+    "KALI-TLS-OLD-PROTOCOL": ("Obsolete TLS protocol enabled (sslscan/testssl)",
+                              "high", "sslscan", "kali", "A"),
+    "KALI-TLS-CIPHER-WEAK": ("Weak TLS cipher suite accepted",
+                             "medium", "sslscan", "kali", "A"),
+    "KALI-TECH-DETECTED": ("Technology fingerprint from whatweb",
+                           "info", "whatweb", "kali", "B"),
+    "KALI-HOST-DISCOVERED": ("Host discovered by nmap -sn (proposal only)",
+                             "info", "nmap-discovery", "kali", "B"),
+    "KALI-DISAGREE-PORT": ("Our port sweep and nmap disagree",
+                           "info", "nmap", "kali", "A"),
+}
+
 MODULE_META = {
     "TLS-CERT-EXPIRED": ("TLS certificate has expired", "critical", "tlscheck", "tls", "A"),
     "TLS-CERT-EXPIRING": ("TLS certificate expires soon", "medium", "tlscheck", "tls", "A"),
@@ -127,6 +145,9 @@ def build():
         add(fid, "", severity, tier=tier, category=category)
 
     for fid, (title, severity, module, category, tier) in MODULE_META.items():
+        add(fid, title, severity, tier=tier, category=category, module=module)
+
+    for fid, (title, severity, module, category, tier) in KALI_META.items():
         add(fid, title, severity, tier=tier, category=category, module=module)
 
     catalogue = {

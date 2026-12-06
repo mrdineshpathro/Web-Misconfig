@@ -438,16 +438,16 @@ A release only ships when **all** of these hold:
 
 ---
 
-## 6. Kali Linux integration (post-2.0 track)
+## 6. Kali Linux integration (✅ shipped in v2.1.0)
 
 A separate, additive track: consume Kali's read-only tools as **evidence and
 corroboration**, never as a vulnerability scanner.
 
-| Phase | Ships | Effort |
-|:--|:--|--:|
-| K1 · Foundation | `--kali` (nmap + sslscan/openssl waterfall), frozen argv allow-list, parsers, raw XML in evidence, `--list-kali` | 12 d |
-| K2 · Discipline | disagreement findings, `nmap -sn` discovery → *proposed* targets, `whatweb` fingerprint | 10 d |
-| K3 · Proof-of-absence | "no additional open TCP ports" verified by nmap, `testssl.sh` grading | 8 d |
+| Phase | Ships | Effort | Status |
+|:--|:--|--:|:--:|
+| K1 · Foundation | `--kali` (nmap + sslscan/openssl waterfall), frozen argv allow-list, parsers, raw XML in evidence, `--list-kali` | 12 d | ✅ |
+| K2 · Discipline | disagreement findings, `nmap -sn` discovery → *proposed* targets, `whatweb` fingerprint | 10 d | ✅ |
+| K3 · Proof-of-absence | nmap-confirmed ports/banners as evidence, `testssl.sh` grading | 8 d | ✅ |
 
 **Hard rules:** only class 1 (corroborator) and class 2 (discovery) tools exist
 in the registry; `sqlmap`/`nikto`/`gobuster`/`hydra`/`msf` are **not

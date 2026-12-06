@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document title="SSLScan Results" version="2.1.1" web="https://github.com/rbsec/sslscan">
+<ssltest host="demo.corp.example" sniname="demo.corp.example" port="443" tlsfallbackscsv="1" renegotiation="Secure" compression="Disabled" heartbleed="not vulnerable">
+  <cipher status="accepted" sslversion="TLSv1.2" bits="256" cipher="ECDHE-RSA-AES256-GCM-SHA384" curve="prime256v1" strength="acceptable"/>
+  <cipher status="accepted" sslversion="TLSv1.0" bits="128" cipher="RC4-SHA" strength="weak"/>
+  <cipher status="accepted" sslversion="TLSv1.2" bits="112" cipher="DES-CBC3-SHA" strength="weak"/>
+  <cipher status="rejected" sslversion="TLSv1.3" bits="0" cipher="TLS_AES_256_GCM_SHA384"/>
+  <protocol type="ssl" version="3" enabled="0"/>
+  <protocol type="ssl" version="2" enabled="0"/>
+  <protocol type="tls" version="1.0" enabled="1"/>
+  <protocol type="tls" version="1.1" enabled="1"/>
+  <protocol type="tls" version="1.2" enabled="1"/>
+  <protocol type="tls" version="1.3" enabled="0"/>
+  <certificate type="short">
+    <subject>CN=demo.corp.example</subject>
+    <altnames>DNS:demo.corp.example</altnames>
+    <issuer>CN=demo.corp.example</issuer>
+    <self-signed>true</self-signed>
+    <not-valid-before>Jan  1 00:00:00 2024 GMT</not-valid-before>
+    <not-valid-after>Jan  1 00:00:00 2027 GMT</not-valid-after>
+    <expired>false</expired>
+    <key-type>RSA</key-type>
+    <key-strength>2048 bit</key-strength>
+    <signature-algorithm>sha256WithRSAEncryption</signature-algorithm>
+  </certificate>
+</ssltest>
+</document>

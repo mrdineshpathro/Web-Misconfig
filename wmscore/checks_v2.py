@@ -202,13 +202,22 @@ def check_method_matrix(client: Client, root: str) -> List[Finding]:
     out: List[Finding] = []
     opts = client.request("OPTIONS", root, read_body=False)
     if opts.ok:
-        allow = (opts.header("allow") + "," + opts.header("access-control-allow-methods")).upper()
+        allow_header = opts.header("allow")
+        cors_header = opts.header("access-control-allow-methods")
+        allow = (allow_header + "," + cors_header).upper() if (allow_header or cors_header) else ""
         methods = {m.strip() for m in allow.split(",") if m.strip()}
+        source = []
+        if allow_header:
+            source.append(f"Allow: {allow_header}")
+        if cors_header:
+            source.append(f"Access-Control-Allow-Methods: {cors_header}")
+        evidence_line = "OPTIONS returned " + " / ".join(source) if source else \
+            "OPTIONS returned no Allow or Access-Control-Allow-Methods header"
         for method, (fid, sev, label, cwe, cvss) in DANGEROUS_METHODS.items():
             if method in methods:
                 out.append(_f(fid, f"Server advertises {method} in Allow",
                               sev, root,
-                              f"OPTIONS returned Allow: {opts.header('allow')}",
+                              evidence_line,
                               f"Only advertise methods the API needs; require "
                               f"authentication for {method}. Confirm manually before "
                               f"treating this as writable.", cwe=cwe, cvss=cvss,
@@ -218,7 +227,7 @@ def check_method_matrix(client: Client, root: str) -> List[Finding]:
                               category="methods"))
         if "TRACE" in methods:
             out.append(_f("METHOD-TRACE-ALLOWED", "TRACE is advertised (Cross-Site Tracing risk)",
-                          "low", root, f"OPTIONS Allow: {opts.header('allow')}",
+                          "low", root, evidence_line,
                           "Disable TRACE (Apache: TraceEnable off, nginx: no equivalent needed).",
                           cwe="CWE-693", cvss=3.7, category="methods", tier="B",
                           confidence="tentative", hint="advertised in Allow only"))

@@ -122,3 +122,31 @@ Treat the output directory as confidential and keep it out of version control �
 use `--threads` conservatively, and prefer off-peak windows. A scanner that
 takes a service down is indistinguishable from an attack from the operator's
 side.
+
+---
+
+## 🔧 Third-party (Kali) tools — what they may and may not do
+
+`--kali` lets the scanner invoke Kali's **read-only** tools to cross-check its
+own findings. This does not change the charter: no exploitation, no brute
+force, no payloads.
+
+| Rule | Enforcement |
+|:--|:--|
+| Only class **1 (corroborator)** and **2 (discovery)** tools exist | registry in `wmscore/kali/policy.py`; a test asserts class 4/5 are unreachable |
+| Arguments are **frozen** per profile — no operator-supplied flags | `policy.TOOLS[*].argv`; `--kali-args` deliberately does not exist |
+| No shell is ever used | `subprocess.Popen(argv_list, shell=False)`; a test greps for `shell=True` |
+| Gentle timings only | `-T3`/`-T2`, TCP only, no UDP, no `--script vuln/brute/exploit` |
+| Authorised scope is re-checked before any tool runs | `execute(..., scope_check=...)` |
+| A tool may not overrule our finding silently | disagreements are reported in `kali.disagreements[]` and printed in the report |
+| Discovery never scans automatically | `nmap -sn` output becomes `kali-discovered.txt`, which **you** review and pass to `--targets-file` |
+| Resource limits | hard per-tool timeout, 8 MiB output cap (child killed), scrubbed environment |
+
+**Refused by design:** `sqlmap`, `hydra`, `metasploit`, `wpscan` (offensive) and
+`responder`, `aircrack-ng` (host-level). They appear in `--list-kali` only so
+that the refusal is visible and auditable.
+
+Running third-party tools may create their own log entries on the target and
+may interact with the target's rate limiting or WAF. That is your
+responsibility, exactly as if you had typed the command: the report records the
+precise argv of everything that ran.
