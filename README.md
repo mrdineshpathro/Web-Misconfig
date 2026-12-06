@@ -20,6 +20,7 @@ Safe · Non-destructive · JSON-contract modules · Reports in TEXT / JSON / HTM
 [📦 Install](#-installation-on-kali-linux) ·
 [🎛️ CLI](#️-cli-reference) ·
 [📊 Reports](#-reports) ·
+[🗺️ Roadmap v2](#️-roadmap) ·
 [🧪 Tests](#-testing) ·
 [⚖️ Legal](#️-legal-disclaimer)
 
@@ -444,6 +445,34 @@ scan and the TEXT/JSON/HTML + SQLite artefacts), one build job per compiled
 language (C, C++, Go, Rust, NASM), one contract job per script language
 (Node, Perl, Ruby, PHP, PowerShell) and a lint job. Failures are published as
 `::error::` annotations, so the reason is visible right on the PR.
+
+---
+
+## 🗺️ Roadmap
+
+v1.0.0 is the foundation. **v2.0** is planned as **60 new features** across eight
+themes — determinism & confidence scoring, evidence bundles with replay, sixteen
+new misconfiguration checks, fleet-scale orchestration, richer reports, a plugin
+API, and a quality bar enforced in CI.
+
+| | Theme | Highlights | Effort |
+|:--:|:--|:--|--:|
+| 🎯 | **Accuracy & determinism** | deterministic output, JSON Schema, **confidence scoring**, soft-404 v2, baseline & suppression files | 24.5 d |
+| 🔍 | **Evidence & verification** | per-finding evidence bundles, `wms replay`, `curl` export, SARIF | 31 d |
+| 🛑 | **New checks** | COOP/COEP/CORP, cache-control, method matrix, cookie scope & entropy, redirect hygiene, HTTP/2+3 | 62.5 d |
+| ⚡ | **Fleet scale** | `wms.yml` profiles, multi-target engine, **hard scope guard**, resume, distributed workers | 41.5 d |
+| 🎛️ | **UX & reports** | CSV/Markdown/SARIF, HTML report v2, remediation playbooks, report diff, aliases | 46.5 d |
+| 🧩 | **Ecosystem** | plugin API, MCP server, notifiers, Docker image, GitHub Action, rule catalogue | 28 d |
+| 🧪 | **Quality** | golden-file suite, fuzzing, performance budgets | 18 d |
+
+📘 **Full plan:** **[docs/ROADMAP-v2.md](docs/ROADMAP-v2.md)** — all 60 features with
+effort estimates, safety tiers, architecture changes, release cut lines and the
+open decisions.
+
+> [!IMPORTANT]
+> v2 splits checks into **safety tiers**: 🟢 Tier A (passive, always on),
+> 🟡 Tier B (active probes, `--active` only) and 🔴 Tier C (third-party lookups,
+> requires a signed scope file). v1's entire feature set stays Tier A.
 
 ---
 

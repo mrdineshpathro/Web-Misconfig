@@ -92,6 +92,9 @@ SPECS: Dict[str, ModuleSpec] = {spec.name: spec for spec in [
                False, "", "Header checks through PowerShell (pwsh)"),       # optional
 ]}
 
+# NOTE (v2 plan): these are the groups v1 exposes on the command line. The v2
+# roadmap (docs/ROADMAP-v2.md) adds 'confidence', 'cache', 'methods', 'cookies',
+# 'metadata' and 'redirects' here and splits checks into safety tiers.
 # Convenience aliases for --modules
 GROUPS = {
     "all": list(SPECS.keys()),
