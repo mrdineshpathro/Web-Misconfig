@@ -15,7 +15,9 @@ jobs:
   # ---------------------------------------------------------------------------
   python:
     name: Python core (3.9 - 3.12)
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, for which setup-python has no 3.9 build;
+    # pinning the image keeps the whole matrix reproducible.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -33,11 +35,14 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Build C and C++ modules
-        run: |
-          make c cpp
+        run: make c cpp 2>&1 | tee /tmp/build.log
 
       - name: Module JSON self-check
-        run: ./tests/check_modules.sh
+        run: set -o pipefail; ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/build.log /tmp/check.log
 
       - name: End-to-end scan (text/json/html + sqlite)
         run: |
@@ -79,13 +84,17 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential libssl-dev golang-go rustc nasm jq
+          go version; rustc --version; nasm -v
 
       - name: Build
-        run: make ${{ matrix.lang }}
+        run: set -o pipefail; make ${{ matrix.lang }} 2>&1 | tee /tmp/build.log
 
       - name: JSON contract
-        run: |
-          ./tests/check_modules.sh
+        run: set -o pipefail; ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/build.log /tmp/check.log
 
   # ---------------------------------------------------------------------------
   # Script modules: Node.js, Perl, Ruby, PHP and PowerShell 7.
@@ -125,7 +134,12 @@ jobs:
       - name: Module JSON contract
         run: |
           sleep 2
-          ./tests/check_modules.sh
+          set -o pipefail
+          ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/check.log
 
   # ---------------------------------------------------------------------------
   # Lint: shellcheck, perl -c, node --check, ruby -c, php -l
