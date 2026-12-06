@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sn -T3 -oX - 203.0.113.0/29" start="1767225600" version="7.94">
+<host><status state="up" reason="arp-response"/><address addr="203.0.113.10" addrtype="ipv4"/><hostnames><hostname name="demo.corp.example" type="PTR"/></hostnames><ports></ports></host>
+<host><status state="up" reason="arp-response"/><address addr="203.0.113.11" addrtype="ipv4"/><hostnames></hostnames><ports></ports></host>
+<host><status state="down" reason="no-response"/><address addr="203.0.113.12" addrtype="ipv4"/><hostnames></hostnames><ports></ports></host>
+<runstats><finished time="1767225604" summary="Nmap done" elapsed="4.0"/><hosts up="2" down="1" total="3"/></runstats>
+</nmaprun>

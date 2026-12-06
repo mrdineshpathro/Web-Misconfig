@@ -171,6 +171,51 @@ jobs:
           test -s /tmp/batch/127.0.0.1.json
 
   # ---------------------------------------------------------------------------
+  # Kali integration: policy, parsers, exec safety and the end-to-end plumbing.
+  # No public host is ever scanned: parsers run on fixtures, and the only live
+  # tool call targets the bundled mock server on localhost.
+  # ---------------------------------------------------------------------------
+  kali-integration:
+    name: Kali integration (policy, parsers, exec)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install a real nmap (class 1 corroborator)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nmap && nmap --version | head -1
+
+      - name: Policy gate, no-shell guarantee, offline suite
+        run: PYTHON=python ./tools/kali_check.sh
+
+      - name: Registry is printable and honest
+        run: python main.py --list-kali | tail -3
+
+      - name: End-to-end against the local mock server
+        run: |
+          python tests/mock_server.py --port 8080 --no-https &
+          sleep 2
+          python main.py -u http://127.0.0.1:8080 --allow-private \
+            --i-have-permission --timeout 5 --quiet --no-db \
+            --kali --kali-profile standard -o /tmp/kali.json --format json
+          python - <<'PY'
+          import json
+          report = json.load(open('/tmp/kali.json'))
+          kali = report['kali']
+          assert kali['enabled'] is True, 'kali block missing'
+          assert isinstance(kali['tools_run'], list)
+          assert isinstance(kali['skipped'], list)
+          # plain HTTP: TLS corroborators must be skipped, not error
+          reasons = " ".join(s['reason'] for s in kali['skipped'])
+          assert 'plain HTTP' in reasons or not any(
+              t in kali['tools_run'] for t in ('openssl', 'sslscan'))
+          print('kali block ok: ran', kali['tools_run'], '| skipped',
+                len(kali['skipped']), '| corroboration', report['corroboration'])
+          PY
+
+  # ---------------------------------------------------------------------------
   # Native modules: verifies the Go, Rust, NASM and C/C++ sources compile and
   # obey the JSON contract.
   # ---------------------------------------------------------------------------

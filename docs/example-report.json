@@ -1,32 +1,32 @@
 {
   "schema": "wms/report/2",
   "tool": "Web Misconfiguration Scanner",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "mrdineshpathro",
   "generated_at": "2026-01-14T09:12:04Z",
   "target": {
     "url": "https://demo.corp.example/",
     "scheme": "https",
     "host": "demo.corp.example",
-    "port": 44857
+    "port": 60401
   },
   "authorization": "documentation build - mock server, no live traffic",
-  "risk_score": 81,
+  "risk_score": 92,
   "grade": "F",
   "summary": {
     "critical": 0,
-    "high": 3,
-    "medium": 6,
+    "high": 5,
+    "medium": 7,
     "low": 10,
     "info": 2
   },
   "confidence_summary": {
-    "certain": 7,
+    "certain": 10,
     "firm": 11,
     "tentative": 3
   },
   "tier_summary": {
-    "A": 18,
+    "A": 21,
     "B": 3,
     "C": 0
   },
@@ -47,7 +47,7 @@
   "baseline": {
     "baseline": "examples/previous-scan.json",
     "new": 4,
-    "known": 17,
+    "known": 20,
     "fixed": 2,
     "escalated": 1,
     "deescalated": 0
@@ -61,6 +61,113 @@
   },
   "profile": null,
   "evidence_dir": null,
+  "kali": {
+    "enabled": true,
+    "profile": "standard",
+    "discovery": false,
+    "tools_run": [
+      "openssl",
+      "sslscan",
+      "nmap"
+    ],
+    "tools": [
+      {
+        "tool": "nmap",
+        "ok": true,
+        "skipped": false,
+        "reason": "",
+        "argv": [
+          "nmap",
+          "-Pn",
+          "-T3",
+          "-sV",
+          "--version-light",
+          "--top-ports",
+          "100",
+          "-oX",
+          "-",
+          "https://demo.corp.example/"
+        ],
+        "returncode": 0,
+        "duration": 27.4,
+        "bytes": 1677,
+        "truncated": false,
+        "raw": "evidence/kali/nmap-20260114T091203.xml"
+      },
+      {
+        "tool": "sslscan",
+        "ok": true,
+        "skipped": false,
+        "reason": "",
+        "argv": [
+          "sslscan",
+          "--no-colour",
+          "--xml=sslscan.xml",
+          "demo.corp.example:443"
+        ],
+        "returncode": 0,
+        "duration": 6.1,
+        "bytes": 1565,
+        "truncated": false,
+        "raw": "evidence/kali/sslscan-20260114T091209.xml"
+      },
+      {
+        "tool": "openssl",
+        "ok": false,
+        "skipped": false,
+        "reason": "no output (exit 1)",
+        "argv": [
+          "openssl",
+          "s_client"
+        ],
+        "returncode": 1,
+        "duration": 0.2,
+        "bytes": 0,
+        "truncated": false,
+        "raw": null
+      }
+    ],
+    "skipped": [
+      {
+        "tool": "whatweb",
+        "class": 2,
+        "reason": "discovery not enabled in this build"
+      },
+      {
+        "tool": "nmap-discovery",
+        "class": 2,
+        "reason": "discovery not enabled in this build"
+      }
+    ],
+    "raw_dir": null,
+    "corroborated": [],
+    "created": [
+      "KALI-PORT-ADDITIONAL",
+      "KALI-TLS-OLD-PROTOCOL",
+      "KALI-TLS-CIPHER-WEAK"
+    ],
+    "disagreements": [
+      {
+        "topic": "ports",
+        "ours": [
+          443
+        ],
+        "nmap": [
+          22,
+          443,
+          3306
+        ],
+        "detail": "nmap found ports our sweep did not: [22, 3306]"
+      }
+    ],
+    "tech": {},
+    "notes": [
+      "documentation build: recorded tool output replayed from tests/fixtures/kali/ (no live Kali tool was executed)"
+    ],
+    "discovered": [],
+    "errors": []
+  },
+  "corroboration": "partial",
   "stats": {
     "requests": 7,
     "errors": 0,
@@ -74,7 +181,7 @@
       "skipped": false,
       "reason": "",
       "duration": 1.4,
-      "finding_count": 21,
+      "finding_count": 24,
       "finding_ids": [],
       "data": {
         "checks": [
@@ -114,12 +221,50 @@
       "suppression_reason": ""
     },
     {
+      "id": "KALI-PORT-ADDITIONAL",
+      "title": "nmap confirms reachable MySQL on port 3306",
+      "severity": "high",
+      "category": "exposure",
+      "url": "https://demo.corp.example/",
+      "evidence": "nmap: 3306/tcp open (mysql / MySQL 5.7.33) state-reason=syn-ack",
+      "remediation": "Restrict port 3306 to the networks that need it (firewall/security group) and require authentication.",
+      "reference": "https://www.tenable.com/blog/cyber-hygiene-exposed-services",
+      "module": "kali",
+      "cwe": "CWE-1327",
+      "cvss": 7.5,
+      "confidence": "certain",
+      "tier": "A",
+      "hint": "reported by a Kali tool from the raw document",
+      "evidence_id": null,
+      "suppressed": false,
+      "suppression_reason": ""
+    },
+    {
+      "id": "KALI-TLS-OLD-PROTOCOL",
+      "title": "Obsolete TLS protocol enabled",
+      "severity": "high",
+      "category": "tls",
+      "url": "https://demo.corp.example/",
+      "evidence": "sslscan: enabled TLSv1.0, TLSv1.1",
+      "remediation": "Disable SSLv3/TLS 1.0/TLS 1.1; allow TLS 1.2+ only (nginx: ssl_protocols TLSv1.2 TLSv1.3).",
+      "reference": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "module": "kali",
+      "cwe": "CWE-327",
+      "cvss": 7.4,
+      "confidence": "certain",
+      "tier": "A",
+      "hint": "reported by a Kali tool from the raw document",
+      "evidence_id": null,
+      "suppressed": false,
+      "suppression_reason": ""
+    },
+    {
       "id": "METHOD-DELETE",
       "title": "Server advertises DELETE in Allow",
       "severity": "high",
       "category": "methods",
       "url": "https://demo.corp.example/",
-      "evidence": "OPTIONS returned Allow: ",
+      "evidence": "OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS",
       "remediation": "Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable.",
       "reference": "https://owasp.org/www-project-secure-headers/",
       "module": "python-core",
@@ -138,7 +283,7 @@
       "severity": "high",
       "category": "methods",
       "url": "https://demo.corp.example/",
-      "evidence": "OPTIONS returned Allow: ",
+      "evidence": "OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS",
       "remediation": "Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable.",
       "reference": "https://owasp.org/www-project-secure-headers/",
       "module": "python-core",
@@ -209,6 +354,25 @@
       "suppression_reason": ""
     },
     {
+      "id": "KALI-TLS-CIPHER-WEAK",
+      "title": "Weak TLS cipher suite accepted",
+      "severity": "medium",
+      "category": "tls",
+      "url": "https://demo.corp.example/",
+      "evidence": "sslscan: RC4-SHA, DES-CBC3-SHA",
+      "remediation": "Restrict to AEAD suites (ECDHE + AES-GCM/CHACHA20); remove RC4/3DES/DES/NULL/EXPORT/MD5 and anonymous suites.",
+      "reference": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "module": "kali",
+      "cwe": "CWE-327",
+      "cvss": 5.9,
+      "confidence": "certain",
+      "tier": "A",
+      "hint": "reported by a Kali tool from the raw document",
+      "evidence_id": null,
+      "suppressed": false,
+      "suppression_reason": ""
+    },
+    {
       "id": "HDR-CSP",
       "title": "Missing Content-Security-Policy header",
       "severity": "medium",
@@ -252,7 +416,7 @@
       "severity": "medium",
       "category": "methods",
       "url": "https://demo.corp.example/",
-      "evidence": "OPTIONS returned Allow: ",
+      "evidence": "OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS",
       "remediation": "Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable.",
       "reference": "https://owasp.org/www-project-secure-headers/",
       "module": "python-core",
@@ -271,7 +435,7 @@
       "severity": "low",
       "category": "banner",
       "url": "https://demo.corp.example/",
-      "evidence": "server: Apache/2.4.49 (Debian)",
+      "evidence": "server: Apache/2.4.49 (Debian) [confirmed by nmap: nmap version probe: port 443 -> Apache httpd 2.4.49]",
       "remediation": "Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.",
       "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
       "module": "python-core",
@@ -279,7 +443,7 @@
       "cvss": 5.3,
       "confidence": "certain",
       "tier": "A",
-      "hint": "the proof is in the response bytes captured here",
+      "hint": "two independent modules agree",
       "evidence_id": null,
       "suppressed": false,
       "suppression_reason": ""
@@ -495,7 +659,7 @@
     }
   ],
   "banner": "==========================================\n  WEB MISCONFIGURATION SCANNER\n  Made by: mrdineshpathro\n  GitHub:        https://github.com/mrdineshpathro\n  Instagram:     https://www.instagram.com/mr_dineshpatro\n  Buy Me a Coffee: buymeacoffee.com/mrdineshpathro\n==========================================",
-  "disclaimer": "This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.",
+  "disclaimer": "Partially cross-checked: some findings were independently confirmed by a second engine (see the evidence text for 'confirmed by <tool>').",
   "db": null,
   "scan_id": null,
   "started_at": "2026-01-14T09:12:03Z"

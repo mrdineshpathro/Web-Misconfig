@@ -28,6 +28,7 @@ from wmscore import confidence as conf_mod
 from wmscore import baseline as baseline_mod
 from wmscore import evidence as evidence_mod
 from wmscore import formats
+from wmscore import kali as kali_mod
 from wmscore import profile as profile_mod
 from wmscore import scope as scope_mod
 from wmscore import suppress as suppress_mod
@@ -201,6 +202,28 @@ def build_parser() -> argparse.ArgumentParser:
                     help="print the full check catalogue (id, severity, tier) and exit")
     v2.add_argument("--diff", nargs=2, metavar=("OLD", "NEW"),
                     help="compare two report JSON files and exit")
+    kali = p.add_argument_group("Kali Linux tools (read-only, opt-in)")
+    kali.add_argument("--kali", action="store_true",
+                      help="cross-check with installed Kali tools (nmap, sslscan, "
+                           "openssl): corroborates findings, never exploits")
+    kali.add_argument("--kali-profile", choices=["quick", "standard", "deep"],
+                      default="standard",
+                      help="frozen argv profile (default: standard; deep adds "
+                           "testssl.sh and a 1000-port nmap scan)")
+    kali.add_argument("--kali-tools", nargs="+", metavar="TOOL",
+                      help="run only these tools, e.g. nmap sslscan")
+    kali.add_argument("--kali-timeout", type=int, default=180,
+                      help="per-tool timeout in seconds (default: 180)")
+    kali.add_argument("--kali-discover", action="store_true",
+                      help="tier B: nmap -sn discovery; writes *proposals* to a "
+                           "file for you to approve, never scans them")
+    kali.add_argument("--kali-max-hosts", type=int, default=32,
+                      help="cap on discovered hosts (default: 32)")
+    kali.add_argument("--no-kali", action="store_true",
+                      help="ignore a profile's kali setting (kill switch)")
+    kali.add_argument("--list-kali", action="store_true",
+                      help="show the tool registry: class, tier, install state, "
+                           "exact argv, and what is refused and why")
     v2.add_argument("--init", choices=["suppress", "profile", "authz"],
                     help="write a starter suppress/profile/authorization file and exit")
     p.add_argument("--version", action="version",
@@ -479,6 +502,40 @@ def _print_catalogue() -> int:
     return EXIT_OK
 
 
+def _print_kali_registry() -> int:
+    """--list-kali: the auditable surface of third-party tool execution."""
+    registry = kali_mod.available()
+    print(f"  {'CLASS':<24} {'TIER':<5} {'STATE':<9} {'TOOL':<15} WHAT IT ADDS")
+    print(f"  {'-' * 24} {'-' * 5} {'-' * 9} {'-' * 15} {'-' * 40}")
+    for name, entry in registry.items():
+        state = "installed" if entry["installed"] else "missing"
+        label = f"{entry['class']} {entry['class_label']}"
+        if entry["executable"]:
+            print(f"  {label:<24} {entry['tier']:<5} {state:<9} {name:<15} "
+                  f"{', '.join(entry['produces'][:2]) or '-'}")
+            if entry["installed"] and entry["version"]:
+                print(f"  {'':<24} {'':<5} {'':<9} {'':<15} "
+                      f"{entry['version'][:70]}")
+            for profile, argv in entry["argv"].items():
+                print(f"  {'':<24} {'':<5} {'':<9} {profile:<15} "
+                      f"{' '.join(argv)[:90]}")
+            if not entry["installed"]:
+                print(f"  {'':<24} {'':<5} {'':<9} {'':<15} "
+                      f"install: apt install {entry['package']}")
+        else:
+            print(f"  {label:<24} {'-':<5} {'REFUSED':<9} {name:<15} "
+                  f"{entry['reason'][:70]}")
+    runnable = [n for n, e in registry.items() if e["executable"]]
+    print()
+    ui.info(f"{len(runnable)} tools can run; "
+            f"{len(registry) - len(runnable)} are refused by policy")
+    ui.info("profiles: " + " · ".join(
+        f"{name}={','.join(tools)}" for name, tools in kali_mod.policy.PROFILES.items()))
+    ui.warn("offensive tools (sqlmap, hydra, metasploit…) are in the registry "
+            "only so their refusal is explicit")
+    return EXIT_OK
+
+
 def _print_diff(old_path: str, new_path: str, fmt: str = "text") -> int:
     from wmscore import diff as diff_mod
     try:
@@ -522,7 +579,7 @@ def main(argv=None) -> int:
     # the banner goes to stderr so `main.py ... | jq` works.
     machine_out = bool((args.format in ("json", "sarif", "csv", "markdown")
                         and not args.output)
-                       or args.list_checks or args.diff)
+                       or args.list_checks or args.diff or args.list_kali)
     real_stdout = sys.stdout
     ui.print_banner(sys.stderr if machine_out else sys.stdout)
     if machine_out:
@@ -569,6 +626,10 @@ def main(argv=None) -> int:
     if args.list_checks:
         sys.stdout = real_stdout          # this *is* the requested output
         return _print_catalogue()
+
+    if args.list_kali:
+        sys.stdout = real_stdout
+        return _print_kali_registry()
 
     if args.diff:
         sys.stdout = real_stdout
@@ -708,6 +769,7 @@ def main(argv=None) -> int:
     module_results = []
     live_responses: Dict[str, object] = {}
     robots_text = ""
+    kali_report = None
     interrupted = False
     try:
         # Python-native checks first (fast, always available).
@@ -739,6 +801,51 @@ def main(argv=None) -> int:
                 elif args.verbose and res.stderr:
                     print(f"    stderr[{res.name}]: {res.stderr[:400]}")
                 findings.extend(res.findings)
+        # ---- Kali cross-check (opt-in, tier-gated, read-only) ------------
+        kali_enabled = (args.kali or args.kali_discover) and not args.no_kali
+        if kali_enabled:
+            progress.set_message("kali: cross-checking")
+            try:
+                kali_report, kali_docs = kali_mod.execute(
+                    target, profile=args.kali_profile,
+                    discovery=bool(args.kali_discover),
+                    only=args.kali_tools, timeout=args.kali_timeout,
+                    raw_dir=os.path.join(args.evidence, "kali") if args.evidence else None,
+                    verbose=args.verbose,
+                    scope_check=(lambda url: scan_scope.check(url).allowed),
+                )
+                ports = []
+                for res in module_results:
+                    if res.name == "portcheck":
+                        for entry in (res.data or {}).get("ports", []) or []:
+                            if isinstance(entry, dict) and entry.get("open"):
+                                ports.append(int(entry.get("port", 0) or 0))
+                            elif isinstance(entry, int):
+                                ports.append(entry)
+                kali_report, kali_new = kali_mod.merge(kali_report, kali_docs,
+                                                       target, findings, ports)
+                findings.extend(kali_new)
+                if kali_report.run:
+                    ui.good(kali_report.summary_line())
+                for note in kali_report.notes:
+                    ui.info(f"kali: {note}")
+                for disagreement in kali_report.disagreements:
+                    ui.warn(f"kali disagreement: {disagreement['detail']}")
+                for error in kali_report.errors:
+                    ui.warn(f"kali: {error}")
+                for entry in kali_report.skipped:
+                    ui.warn(f"kali: {entry['tool']} not used - {entry['reason']}")
+                if args.kali_discover and kali_report.discovered:
+                    path = kali_mod.write_discovery(
+                        kali_report, os.path.join(os.getcwd(), "kali-discovered.txt"))
+                    if path:
+                        ui.good(f"{len(kali_report.discovered)} host(s) proposed "
+                                f"(NOT scanned) -> {path}")
+                        ui.warn("review that file, then pass it to --targets-file")
+            except Exception as exc:  # noqa: BLE001 - never let kali kill a scan
+                ui.warn(f"kali integration failed: {type(exc).__name__}: {exc}")
+        elif args.no_kali:
+            ui.info("kali integration disabled by --no-kali")
         progress.finish()
     except KeyboardInterrupt:
         interrupted = True
@@ -760,6 +867,10 @@ def main(argv=None) -> int:
     # ---- v2: environment fingerprint + confidence ------------------------
     edge = conf_mod.fingerprint(live_responses[target.root_url].headers
                                if target.root_url in live_responses else {})
+    degree = conf_mod.corroboration_degree(
+        findings, kali_active=bool(kali_report and kali_report.enabled
+                                  and (kali_report.created or kali_report.corroborated)))
+    disclaimer = conf_mod.disclosure(degree)
     conf_mod.upgrade_from_corroboration(findings, [m.name for m in module_results])
     conf_mod.assign(findings, edge=edge)
     if edge.get("behind_proxy"):
@@ -824,6 +935,9 @@ def main(argv=None) -> int:
         "edge": edge,
         "profile": (profile_mod.load(args.profile).summary() if args.profile else None),
         "evidence_dir": args.evidence,
+        "kali": kali_report.to_dict() if kali_report else None,
+        "corroboration": degree,
+        "disclaimer": disclaimer,
     }
 
     if not args.no_db:
@@ -895,6 +1009,8 @@ def main(argv=None) -> int:
     conf = result.get("confidence_summary") or {}
     print(f"  risk score={result['risk_score']}/100 (grade {result['grade']})  "
           f"duration={duration:.1f}s  requests={client.stats['requests']}")
+    if kali_report and kali_report.enabled:
+        print(f"  {kali_report.summary_line()}")
     print(f"  confidence: certain={conf.get('certain', 0)} firm={conf.get('firm', 0)} "
           f"tentative={conf.get('tentative', 0)}"
           + (f"  suppressed={sum(1 for f in findings if f.suppressed)}"

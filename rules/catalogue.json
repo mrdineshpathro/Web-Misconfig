@@ -7,9 +7,9 @@
     "C": "requires --authz-file"
   },
   "counts": {
-    "total": 79,
-    "tier_a": 72,
-    "tier_b": 7,
+    "total": 85,
+    "tier_a": 76,
+    "tier_b": 9,
     "tier_c": 0,
     "by_category": {
       "banner": 2,
@@ -21,6 +21,7 @@
       "exposure": 7,
       "errors": 7,
       "headers": 11,
+      "kali": 6,
       "metadata": 6,
       "methods": 5,
       "redirects": 6,
@@ -404,6 +405,54 @@
       "tier": "A",
       "category": "exposure",
       "module": "jscheck"
+    },
+    {
+      "id": "KALI-DISAGREE-PORT",
+      "title": "Our port sweep and nmap disagree",
+      "severity": "info",
+      "tier": "A",
+      "category": "kali",
+      "module": "nmap"
+    },
+    {
+      "id": "KALI-HOST-DISCOVERED",
+      "title": "Host discovered by nmap -sn (proposal only)",
+      "severity": "info",
+      "tier": "B",
+      "category": "kali",
+      "module": "nmap-discovery"
+    },
+    {
+      "id": "KALI-PORT-ADDITIONAL",
+      "title": "nmap confirms a reachable privileged service",
+      "severity": "high",
+      "tier": "A",
+      "category": "kali",
+      "module": "nmap"
+    },
+    {
+      "id": "KALI-TECH-DETECTED",
+      "title": "Technology fingerprint from whatweb",
+      "severity": "info",
+      "tier": "B",
+      "category": "kali",
+      "module": "whatweb"
+    },
+    {
+      "id": "KALI-TLS-CIPHER-WEAK",
+      "title": "Weak TLS cipher suite accepted",
+      "severity": "medium",
+      "tier": "A",
+      "category": "kali",
+      "module": "sslscan"
+    },
+    {
+      "id": "KALI-TLS-OLD-PROTOCOL",
+      "title": "Obsolete TLS protocol enabled (sslscan/testssl)",
+      "severity": "high",
+      "tier": "A",
+      "category": "kali",
+      "module": "sslscan"
     },
     {
       "id": "META-HTTP-EQUIV",

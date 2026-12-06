@@ -1,0 +1,10 @@
+Connecting to 203.0.113.10
+CONNECTED(00000003)
+--
+Protocol version: TLSv1
+Ciphersuite: ECDHE-RSA-AES256-SHA
+Verification: OK
+Server public key is 2048 bit
+Peer signature type: RSA
+notAfter=Jan  1 00:00:00 2027 GMT
+--

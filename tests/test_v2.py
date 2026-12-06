@@ -867,8 +867,10 @@ class TestCliV2(unittest.TestCase):
         self.assertIn("TLS-CERT-EXPIRED", out.stdout)
 
     def test_version_is_v2(self):
+        from wmscore import __version__
         result = self._run("--version")
-        self.assertIn("2.0.0", result.stdout)
+        self.assertIn(__version__, result.stdout)
+        self.assertTrue(__version__.startswith("2."), __version__)
 
 
 if __name__ == "__main__":

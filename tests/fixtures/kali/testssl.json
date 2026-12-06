@@ -1,0 +1,6 @@
+[{"id":"engine","ip":"203.0.113.10","port":443,"severity":"INFO","finding":"testssl.sh 3.2"},
+ {"id":"service","ip":"203.0.113.10","port":443,"severity":"INFO","finding":"HTTP, AltSP enabled"},
+ {"id":"protocols","ip":"203.0.113.10","port":443,"severity":"INFO","finding":"TLSv1.2, TLSv1.3"},
+ {"id":"tls1_0","ip":"203.0.113.10","port":443,"severity":"HIGH","finding":"TLSv1.0 offered (deprecated)"},
+ {"id":"cipherlist_3DES_IDEA","ip":"203.0.113.10","port":443,"severity":"MEDIUM","finding":"3DES ciphers offered"},
+ {"id":"overall_grade","ip":"203.0.113.10","port":443,"severity":"INFO","finding":"B"}]

@@ -1,0 +1,1 @@
+{"target":"https://demo.corp.example/","http_status":200,"plugins":{"Country":{"string":["UNITED STATES"],"module":["Country"]},"Apache":{"version":["2.4.49"],"string":["Apache"]},"PHP":{"version":["7.4.3"]},"WordPress":{"version":["5.3"],"string":["WordPress"]},"X-Powered-By":{"string":["PHP/7.4.3"]},"IP":{"string":["203.0.113.10"]}}}

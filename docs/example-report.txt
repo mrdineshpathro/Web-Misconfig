@@ -13,23 +13,27 @@ Started         : 2026-01-14T09:12:03Z
 Finished        : 2026-01-14T09:12:04Z
 Duration        : 1.4 s
 Authorization   : documentation build - mock server, no live traffic
-Risk score      : 81/100  (grade F)
+Risk score      : 92/100  (grade F)
 Edge/stack      : apache
-Baseline        : 4 new, 17 known, 2 fixed vs previous-scan.json
+Kali cross-check: openssl, sslscan, nmap (profile standard)
+  disagreements: 1 (see the DISAGREEMENTS section)
+  skipped      : whatweb - discovery not enabled in this build
+  skipped      : nmap-discovery - discovery not enabled in this build
+Baseline        : 4 new, 20 known, 2 fixed vs previous-scan.json
 
 SUMMARY BY SEVERITY
 --------------------------------------------------------------------------
   [CRIT]    0
-  [HIGH]    3
-  [MED ]    6
+  [HIGH]    5
+  [MED ]    7
   [LOW ]   10
   [INFO]    2
-  TOTAL FINDINGS                                             21
-  confidence: 7 certain / 11 firm / 3 tentative
+  TOTAL FINDINGS                                             24
+  confidence: 10 certain / 11 firm / 3 tentative
 
 MODULES
 --------------------------------------------------------------------------
-  python-core  OK       21 finding(s), 1.4s
+  python-core  OK       24 finding(s), 1.4s
 
 FINDINGS (sorted by severity)
 ==========================================================================
@@ -42,25 +46,43 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-614 / 6.1
      hint     : the proof is in the response bytes captured here
 
-[HIGH] 2. Server advertises DELETE in Allow
+[HIGH] 2. nmap confirms reachable MySQL on port 3306
+     id       : KALI-PORT-ADDITIONAL  (exposure, module kali)  confidence=certain tier=A
+     url      : https://demo.corp.example/
+     evidence : nmap: 3306/tcp open (mysql / MySQL 5.7.33) state-reason=syn-ack
+     fix      : Restrict port 3306 to the networks that need it (firewall/security group) and require authentication.
+     ref      : https://www.tenable.com/blog/cyber-hygiene-exposed-services
+     cwe/cvss : CWE-1327 / 7.5
+     hint     : reported by a Kali tool from the raw document
+
+[HIGH] 3. Obsolete TLS protocol enabled
+     id       : KALI-TLS-OLD-PROTOCOL  (tls, module kali)  confidence=certain tier=A
+     url      : https://demo.corp.example/
+     evidence : sslscan: enabled TLSv1.0, TLSv1.1
+     fix      : Disable SSLv3/TLS 1.0/TLS 1.1; allow TLS 1.2+ only (nginx: ssl_protocols TLSv1.2 TLSv1.3).
+     ref      : https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
+     cwe/cvss : CWE-327 / 7.4
+     hint     : reported by a Kali tool from the raw document
+
+[HIGH] 4. Server advertises DELETE in Allow
      id       : METHOD-DELETE  (methods, module python-core)  confidence=tentative tier=B
      url      : https://demo.corp.example/
-     evidence : OPTIONS returned Allow: 
+     evidence : OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS
      fix      : Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable.
      ref      : https://owasp.org/www-project-secure-headers/
      cwe/cvss : CWE-650 / 7.5
      hint     : advertised, not proven - advertising does not mean the method is accepted
 
-[HIGH] 3. Server advertises PUT in Allow
+[HIGH] 5. Server advertises PUT in Allow
      id       : METHOD-PUT  (methods, module python-core)  confidence=tentative tier=B
      url      : https://demo.corp.example/
-     evidence : OPTIONS returned Allow: 
+     evidence : OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS
      fix      : Only advertise methods the API needs; require authentication for PUT. Confirm manually before treating this as writable.
      ref      : https://owasp.org/www-project-secure-headers/
      cwe/cvss : CWE-650 / 7.5
      hint     : advertised, not proven - advertising does not mean the method is accepted
 
-[MED ] 4. Cookie 'session' is readable from JavaScript (no HttpOnly).
+[MED ] 6. Cookie 'session' is readable from JavaScript (no HttpOnly).
      id       : COOKIE-NO-HTTPONLY  (cookies, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
@@ -69,7 +91,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-1004 / 4.3
      hint     : the proof is in the response bytes captured here
 
-[MED ] 5. Cookie 'session' has no SameSite attribute.
+[MED ] 7. Cookie 'session' has no SameSite attribute.
      id       : COOKIE-NO-SAMESITE  (cookies, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
@@ -78,7 +100,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-1275 / 4.3
      hint     : the proof is in the response bytes captured here
 
-[MED ] 6. Directory listing is enabled
+[MED ] 8. Directory listing is enabled
      id       : DIR-LISTING  (exposure, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/images/
      evidence : Apache auto-index page returned HTTP 200 and lists files (signature: 'Index of /').
@@ -87,7 +109,16 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-548 / 5.3
      hint     : the proof is in the response bytes captured here
 
-[MED ] 7. Missing Content-Security-Policy header
+[MED ] 9. Weak TLS cipher suite accepted
+     id       : KALI-TLS-CIPHER-WEAK  (tls, module kali)  confidence=certain tier=A
+     url      : https://demo.corp.example/
+     evidence : sslscan: RC4-SHA, DES-CBC3-SHA
+     fix      : Restrict to AEAD suites (ECDHE + AES-GCM/CHACHA20); remove RC4/3DES/DES/NULL/EXPORT/MD5 and anonymous suites.
+     ref      : https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
+     cwe/cvss : CWE-327 / 5.9
+     hint     : reported by a Kali tool from the raw document
+
+[MED ] 10. Missing Content-Security-Policy header
      id       : HDR-CSP  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover.
@@ -96,7 +127,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-693 / 5.3
      hint     : single observation - re-run or corroborate to upgrade
 
-[MED ] 8. Missing Strict-Transport-Security (HSTS) header
+[MED ] 11. Missing Strict-Transport-Security (HSTS) header
      id       : HDR-HSTS  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'strict-transport-security' header. Without HSTS the first request can be downgraded to plain HTTP and the session hijacked by a network attacker.
@@ -105,25 +136,25 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-319 / 4.8
      hint     : single observation - re-run or corroborate to upgrade
 
-[MED ] 9. Server advertises PATCH in Allow
+[MED ] 12. Server advertises PATCH in Allow
      id       : METHOD-PATCH  (methods, module python-core)  confidence=tentative tier=B
      url      : https://demo.corp.example/
-     evidence : OPTIONS returned Allow: 
+     evidence : OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS
      fix      : Only advertise methods the API needs; require authentication for PATCH. Confirm manually before treating this as writable.
      ref      : https://owasp.org/www-project-secure-headers/
      cwe/cvss : CWE-650 / 5.3
      hint     : advertised, not proven - advertising does not mean the method is accepted
 
-[LOW ] 10. Verbose server header reveals software version
+[LOW ] 13. Verbose server header reveals software version
      id       : BANNER-SERVER  (banner, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
-     evidence : server: Apache/2.4.49 (Debian)
+     evidence : server: Apache/2.4.49 (Debian) [confirmed by nmap: nmap version probe: port 443 -> Apache httpd 2.4.49]
      fix      : Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.
      ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
      cwe/cvss : CWE-200 / 5.3
-     hint     : the proof is in the response bytes captured here
+     hint     : two independent modules agree
 
-[LOW ] 11. Verbose x-powered-by header reveals software version
+[LOW ] 14. Verbose x-powered-by header reveals software version
      id       : BANNER-X-POWERED-BY  (banner, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : x-powered-by: PHP/7.4.3
@@ -132,7 +163,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-200 / 5.3
      hint     : the proof is in the response bytes captured here
 
-[LOW ] 12. HTML response declares no charset
+[LOW ] 15. HTML response declares no charset
      id       : CTYPE-NO-CHARSET  (content, module python-core)  confidence=certain tier=A
      url      : https://demo.corp.example/
      evidence : Content-Type: text/html
@@ -141,7 +172,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-436 / 3.7
      hint     : the proof is in the response bytes captured here
 
-[LOW ] 13. Authenticated-looking response has no Cache-Control
+[LOW ] 16. Authenticated-looking response has no Cache-Control
      id       : CACHE-NO-CONTROL  (cache, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : / returns set-cookie/auth content with no Cache-Control, so a shared proxy may cache it.
@@ -150,7 +181,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-525 / 4.3
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 14. CORS response does not Vary on Origin
+[LOW ] 17. CORS response does not Vary on Origin
      id       : CACHE-VARY-ORIGIN  (cache, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : A dynamic Access-Control-Allow-Origin without Vary: Origin can be cached and replayed to another origin.
@@ -159,7 +190,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-525 / 3.1
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 15. Missing Cross-Origin-Opener-Policy (COOP)
+[LOW ] 18. Missing Cross-Origin-Opener-Policy (COOP)
      id       : HDR-COOP  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'cross-origin-opener-policy'. COOP isolates the browsing context so a hostile page cannot reach into yours through window.opener (XS-Leaks, Spectre mitigations).
@@ -168,7 +199,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-693 / 3.1
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 16. Missing Cross-Origin-Resource-Policy (CORP)
+[LOW ] 19. Missing Cross-Origin-Resource-Policy (CORP)
      id       : HDR-CORP  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'cross-origin-resource-policy'. Without CORP your responses can be embedded cross-origin, which enables cross-site leaks and resource abuse.
@@ -177,7 +208,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-693 / 3.1
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 17. Missing Referrer-Policy header
+[LOW ] 20. Missing Referrer-Policy header
      id       : HDR-REFERRER  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'referrer-policy' header. Full URLs (including tokens in query strings) leak to third parties through the Referer header.
@@ -186,7 +217,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-200 / 3.1
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 18. Missing X-Content-Type-Options: nosniff
+[LOW ] 21. Missing X-Content-Type-Options: nosniff
      id       : HDR-XCTO  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'x-content-type-options' header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script.
@@ -195,7 +226,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-693 / 3.7
      hint     : single observation - re-run or corroborate to upgrade
 
-[LOW ] 19. Missing X-Frame-Options header
+[LOW ] 22. Missing X-Frame-Options header
      id       : HDR-XFO  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'x-frame-options' header. The page can be framed by a third party, enabling clickjacking.
@@ -204,7 +235,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-1021 / 4.3
      hint     : single observation - re-run or corroborate to upgrade
 
-[INFO] 20. Missing Cross-Origin-Embedder-Policy (COEP)
+[INFO] 23. Missing Cross-Origin-Embedder-Policy (COEP)
      id       : HDR-COEP  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'cross-origin-embedder-policy'. COEP is required for cross-origin isolation. It is only needed for pages that use SharedArrayBuffer or high-resolution timers.
@@ -213,7 +244,7 @@ FINDINGS (sorted by severity)
      cwe/cvss : CWE-693 / 2.0
      hint     : single observation - re-run or corroborate to upgrade
 
-[INFO] 21. Missing Permissions-Policy header
+[INFO] 24. Missing Permissions-Policy header
      id       : HDR-PERMISSIONS  (headers, module python-core)  confidence=firm tier=A
      url      : https://demo.corp.example/
      evidence : Response 200 has no 'permissions-policy' header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content.
@@ -223,8 +254,16 @@ FINDINGS (sorted by severity)
      hint     : single observation - re-run or corroborate to upgrade
 
 --------------------------------------------------------------------------
+DISAGREEMENTS (our engine vs Kali tooling - both answers shown)
+--------------------------------------------------------------------------
+  topic      : ports
+  our view   : [443]
+  tool view  : [22, 443, 3306]
+  detail     : nmap found ports our sweep did not: [22, 3306]
+
 DISCLAIMER
-This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.
+Corroboration   : partial
+Partially cross-checked: some findings were independently confirmed by a second engine (see the evidence text for 'confirmed by <tool>').
 
 Made by mrdineshpathro | https://github.com/mrdineshpathro
 Instagram: https://www.instagram.com/mr_dineshpatro | Buy Me a Coffee: buymeacoffee.com/mrdineshpathro

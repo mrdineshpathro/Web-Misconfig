@@ -7,7 +7,7 @@
       },
       "properties": {
         "grade": "F",
-        "riskScore": 81,
+        "riskScore": 92,
         "target": "https://demo.corp.example/"
       },
       "results": [
@@ -46,7 +46,53 @@
             }
           ],
           "message": {
-            "text": "Server advertises DELETE in Allow \u2014 OPTIONS returned Allow:"
+            "text": "nmap confirms reachable MySQL on port 3306 \u2014 nmap: 3306/tcp open (mysql / MySQL 5.7.33) state-reason=syn-ack"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-1327",
+            "module": "kali",
+            "severity": "high",
+            "tier": "A"
+          },
+          "ruleId": "KALI-PORT-ADDITIONAL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Obsolete TLS protocol enabled \u2014 sslscan: enabled TLSv1.0, TLSv1.1"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-327",
+            "module": "kali",
+            "severity": "high",
+            "tier": "A"
+          },
+          "ruleId": "KALI-TLS-OLD-PROTOCOL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Server advertises DELETE in Allow \u2014 OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS"
           },
           "properties": {
             "confidence": "tentative",
@@ -69,7 +115,7 @@
             }
           ],
           "message": {
-            "text": "Server advertises PUT in Allow \u2014 OPTIONS returned Allow:"
+            "text": "Server advertises PUT in Allow \u2014 OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS"
           },
           "properties": {
             "confidence": "tentative",
@@ -161,6 +207,29 @@
             }
           ],
           "message": {
+            "text": "Weak TLS cipher suite accepted \u2014 sslscan: RC4-SHA, DES-CBC3-SHA"
+          },
+          "properties": {
+            "confidence": "certain",
+            "cwe": "CWE-327",
+            "module": "kali",
+            "severity": "medium",
+            "tier": "A"
+          },
+          "ruleId": "KALI-TLS-CIPHER-WEAK"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://demo.corp.example/"
+                }
+              }
+            }
+          ],
+          "message": {
             "text": "Missing Content-Security-Policy header \u2014 Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover."
           },
           "properties": {
@@ -207,7 +276,7 @@
             }
           ],
           "message": {
-            "text": "Server advertises PATCH in Allow \u2014 OPTIONS returned Allow:"
+            "text": "Server advertises PATCH in Allow \u2014 OPTIONS returned Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS"
           },
           "properties": {
             "confidence": "tentative",
@@ -230,7 +299,7 @@
             }
           ],
           "message": {
-            "text": "Verbose server header reveals software version \u2014 server: Apache/2.4.49 (Debian)"
+            "text": "Verbose server header reveals software version \u2014 server: Apache/2.4.49 (Debian) [confirmed by nmap: nmap version probe: port 443 -> Apache httpd 2.4.49]"
           },
           "properties": {
             "confidence": "certain",
@@ -883,6 +952,69 @@
                 "level": "error"
               },
               "fullDescription": {
+                "text": "Restrict port 3306 to the networks that need it (firewall/security group) and require authentication."
+              },
+              "helpUri": "https://www.tenable.com/blog/cyber-hygiene-exposed-services",
+              "id": "KALI-PORT-ADDITIONAL",
+              "name": "KALI-PORT-ADDITIONAL",
+              "properties": {
+                "security-severity": "7.5",
+                "tags": [
+                  "exposure",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "nmap confirms reachable MySQL on port 3306"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Restrict to AEAD suites (ECDHE + AES-GCM/CHACHA20); remove RC4/3DES/DES/NULL/EXPORT/MD5 and anonymous suites."
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+              "id": "KALI-TLS-CIPHER-WEAK",
+              "name": "KALI-TLS-CIPHER-WEAK",
+              "properties": {
+                "security-severity": "5.9",
+                "tags": [
+                  "tls",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Weak TLS cipher suite accepted"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Disable SSLv3/TLS 1.0/TLS 1.1; allow TLS 1.2+ only (nginx: ssl_protocols TLSv1.2 TLSv1.3)."
+              },
+              "helpUri": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+              "id": "KALI-TLS-OLD-PROTOCOL",
+              "name": "KALI-TLS-OLD-PROTOCOL",
+              "properties": {
+                "security-severity": "7.4",
+                "tags": [
+                  "tls",
+                  "certain"
+                ]
+              },
+              "shortDescription": {
+                "text": "Obsolete TLS protocol enabled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
                 "text": "Only advertise methods the API needs; require authentication for DELETE. Confirm manually before treating this as writable."
               },
               "helpUri": "https://owasp.org/www-project-secure-headers/",
@@ -942,8 +1074,8 @@
               }
             }
           ],
-          "semanticVersion": "2.0.0",
-          "version": "2.0.0"
+          "semanticVersion": "2.1.0",
+          "version": "2.1.0"
         }
       }
     }

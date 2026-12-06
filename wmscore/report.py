@@ -49,12 +49,14 @@ def build_result(target, findings: List[Finding], modules: List[dict],
         "edge": meta.get("edge"),
         "profile": meta.get("profile"),
         "evidence_dir": meta.get("evidence_dir"),
+        "kali": meta.get("kali"),
+        "corroboration": meta.get("corroboration"),
         "stats": meta.get("stats", {}),
         "duration_seconds": round(meta.get("duration", 0.0), 2),
         "modules": modules,
         "findings": [f.to_dict() for f in findings],
         "banner": BANNER_ART,
-        "disclaimer": DISCLAIMER,
+        "disclaimer": meta.get("disclaimer", DISCLAIMER),
         "db": meta.get("db"),
         "scan_id": meta.get("scan_id"),
     }
@@ -95,6 +97,22 @@ def to_text(result: Dict, color: bool = False) -> str:
     edge = result.get("edge") or {}
     if edge.get("detected"):
         lines.append(f"Edge/stack      : {', '.join(edge['detected'])}")
+    kali = result.get("kali") or {}
+    if kali.get("enabled"):
+        ran = ", ".join(kali.get("tools_run") or []) or "none"
+        lines.append(f"Kali cross-check: {ran} (profile {kali.get('profile')})")
+        if kali.get("corroborated"):
+            lines.append(f"  corroborated : {len(kali['corroborated'])} finding(s)")
+        if kali.get("disagreements"):
+            lines.append(f"  disagreements: {len(kali['disagreements'])} "
+                         f"(see the DISAGREEMENTS section)")
+        if kali.get("errors"):
+            lines.append(f"  tool errors  : {len(kali['errors'])} (see kali.errors)")
+        if kali.get("discovered"):
+            lines.append(f"  discovered   : {len(kali['discovered'])} host(s) proposed, "
+                         f"not scanned")
+        for entry in kali.get("skipped") or []:
+            lines.append(f"  skipped      : {entry.get('tool')} - {entry.get('reason')}")
     baseline = result.get("baseline") or {}
     if baseline.get("baseline"):
         lines.append(f"Baseline        : {baseline['new']} new, {baseline['known']} known, "
@@ -165,8 +183,21 @@ def to_text(result: Dict, color: bool = False) -> str:
         lines.append("")
 
     lines.append("-" * 74)
+    kali = result.get("kali") or {}
+    if kali.get("disagreements"):
+        lines.append("DISAGREEMENTS (our engine vs Kali tooling - both answers shown)")
+        lines.append("-" * 74)
+        for item in kali["disagreements"]:
+            lines.append(f"  topic      : {item.get('topic')}")
+            lines.append(f"  our view   : {item.get('ours')}")
+            lines.append(f"  tool view  : {item.get('nmap') or item.get('tool')}")
+            lines.append(f"  detail     : {item.get('detail')}")
+            lines.append("")
     lines.append("DISCLAIMER")
-    lines.append(result["disclaimer"])
+    corr = result.get("corroboration")
+    if corr and corr != "none":
+        lines.append(f"Corroboration   : {corr}")
+    lines.append(result.get("disclaimer") or result["disclaimer"])
     lines.append("")
     lines.append("Made by mrdineshpathro | https://github.com/mrdineshpathro")
     lines.append("Instagram: https://www.instagram.com/mr_dineshpatro | "
@@ -373,6 +404,8 @@ def to_html(result: Dict) -> str:
 
   <footer>
     <strong>Disclaimer.</strong> {e(result['disclaimer'])}<br><br>
+    {f'<strong>Kali cross-check.</strong> ' + e(', '.join(result['kali'].get('tools_run') or [])) + f" (profile {e(str(result['kali'].get('profile')))}) &middot; " + str(len(result['kali'].get('corroborated') or [])) + " corroborated &middot; " + str(len(result['kali'].get('disagreements') or [])) + " disagreement(s)<br><br>" if (result.get('kali') or {}).get('enabled') else ''}
+    {f"<strong>Open disagreements.</strong> " + e('; '.join(d.get('detail','') for d in result['kali']['disagreements'])) + "<br><br>" if (result.get('kali') or {}).get('disagreements') else ''}
     Made by mrdineshpathro &middot;
     <a href="https://github.com/mrdineshpathro">GitHub</a> &middot;
     <a href="https://www.instagram.com/mr_dineshpatro">Instagram</a> &middot;
