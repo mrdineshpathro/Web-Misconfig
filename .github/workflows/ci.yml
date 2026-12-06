@@ -1,0 +1,172 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Python: unit tests, lint and a full scan against the local mock site.
+  # ---------------------------------------------------------------------------
+  python:
+    name: Python core (3.9 - 3.12)
+    # ubuntu-latest moved to 26.04, for which setup-python has no 3.9 build;
+    # pinning the image keeps the whole matrix reproducible.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Compile check
+        run: python -m compileall -q main.py wmscore tests
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Build C and C++ modules
+        run: make c cpp 2>&1 | tee /tmp/build.log
+
+      - name: Module JSON self-check
+        run: set -o pipefail; ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/build.log /tmp/check.log
+
+      - name: End-to-end scan (text/json/html + sqlite)
+        run: |
+          python tests/mock_server.py --port 8080 --no-https &
+          sleep 2
+          python main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission \
+            --timeout 5 --quiet --db /tmp/ci.db -o /tmp/ci.txt
+          python main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission \
+            --timeout 5 --quiet --db /tmp/ci.db -o /tmp/ci.json
+          python main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission \
+            --timeout 5 --quiet --db /tmp/ci.db -o /tmp/ci.html
+          python - <<'PY'
+          import json, sqlite3, pathlib
+          data = json.load(open('/tmp/ci.json'))
+          assert data['findings'], 'expected findings against the mock site'
+          assert data['banner'].count('WEB MISCONFIGURATION SCANNER') == 1
+          for name in ('ci.txt', 'ci.html'):
+              assert pathlib.Path('/tmp/' + name).stat().st_size > 1000, name
+          con = sqlite3.connect('/tmp/ci.db')
+          assert con.execute('select count(*) from scans').fetchone()[0] == 3
+          print('artefacts ok:', len(data['findings']), 'findings')
+          PY
+
+  # ---------------------------------------------------------------------------
+  # Native modules: verifies the Go, Rust, NASM and C/C++ sources compile and
+  # obey the JSON contract.
+  # ---------------------------------------------------------------------------
+  native:
+    name: Native modules (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [c, cpp, go, rust, asm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchains
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential libssl-dev golang-go rustc nasm jq
+          go version; rustc --version; nasm -v
+
+      - name: Build
+        run: set -o pipefail; make ${{ matrix.lang }} 2>&1 | tee /tmp/build.log
+
+      - name: JSON contract
+        run: set -o pipefail; ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/build.log /tmp/check.log
+
+  # ---------------------------------------------------------------------------
+  # Script modules: Node.js, Perl, Ruby, PHP and PowerShell 7.
+  # ---------------------------------------------------------------------------
+  scripts:
+    name: Script modules (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [js, perl, ruby, php, ps]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: matrix.lang == 'js'
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install interpreters
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq perl libio-socket-ssl-perl libjson-pp-perl ruby php-cli php-curl
+          if [ "${{ matrix.lang }}" = "ps" ]; then
+            # pwsh 7 is preinstalled on GitHub's Ubuntu images; fall back to the
+            # Microsoft package repo only when it is genuinely absent.
+            command -v pwsh >/dev/null 2>&1 || {
+              curl -sSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/pmc.deb
+              sudo dpkg -i /tmp/pmc.deb
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq powershell
+            }
+            pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+          fi
+
+      - name: Start mock target
+        run: |
+          nohup python tests/mock_server.py --port 8080 --no-https > /tmp/mock.log 2>&1 &
+
+      - name: Module JSON contract
+        run: |
+          sleep 2
+          set -o pipefail
+          ./tests/check_modules.sh 2>&1 | tee /tmp/check.log
+
+      - name: Surface failures
+        if: failure()
+        run: python3 tools/annotate_failures.py /tmp/check.log
+
+  # ---------------------------------------------------------------------------
+  # Lint: shellcheck, perl -c, node --check, ruby -c, php -l
+  # ---------------------------------------------------------------------------
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install linters
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck perl ruby php-cli
+      - name: Shell
+        run: shellcheck -S warning install.sh modules/banner/banner.sh tests/*.sh || true
+      - name: Perl
+        run: perl -c modules/robots/robots_parser.pl
+      - name: Ruby
+        run: ruby -c modules/cors/cors_check.rb
+      - name: PHP
+        run: php -l modules/php/phpcheck.php
+      - name: Node
+        run: node --check modules/jscheck/jscheck.js
+      - name: Python
+        run: python -m compileall -q main.py wmscore tests

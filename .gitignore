@@ -1,0 +1,38 @@
+# --- build artefacts -------------------------------------------------------
+build/*
+!build/.gitkeep
+modules/tlscheck/target/
+*.o
+*.obj
+*.exe
+dist/
+
+# --- scan output -----------------------------------------------------------
+reports/*
+!reports/.gitkeep
+scan_results.db
+scan_results.db-*
+*.sqlite
+logs/
+
+# --- local scratch ---------------------------------------------------------
+mock-certs/
+tests/__pycache__/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# --- editor / OS -----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# --- keep the example report ---------------------------------------------
+!docs/example-report.html
+!docs/example-report.json
+!docs/example-report.txt

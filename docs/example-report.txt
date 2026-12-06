@@ -1,0 +1,204 @@
+==========================================
+  WEB MISCONFIGURATION SCANNER
+  Made by: mrdineshpathro
+  GitHub:        https://github.com/mrdineshpathro
+  Instagram:     https://www.instagram.com/mr_dineshpatro
+  Buy Me a Coffee: buymeacoffee.com/mrdineshpathro
+==========================================
+
+SCAN REPORT
+==========================================================================
+Target          : https://demo.corp.example/
+Started         : 2026-12-06T09:12:44Z
+Finished        : 2026-12-06T09:12:49Z
+Duration        : 4.83 s
+Authorization   : confirmed via --i-have-permission by operator
+Risk score      : 88/100  (grade F)
+Stored in       : scan_results.db (scan_id=17)
+
+SUMMARY BY SEVERITY
+--------------------------------------------------------------------------
+  [CRIT]    1
+  [HIGH]    1
+  [MED ]    6
+  [LOW ]    6
+  [INFO]    6
+  TOTAL FINDINGS                                             20
+
+MODULES
+--------------------------------------------------------------------------
+  python-core  OK       4 finding(s), 0.62s
+  tlscheck     OK       3 finding(s), 0.41s
+  pathfinder   OK       4 finding(s), 1.92s
+  timing       OK       7 finding(s), 0.014s
+  portcheck    OK       3 finding(s), 0.013s
+  jscheck      OK       2 finding(s), 0.134s
+  robots       OK       4 finding(s), 0.031s
+  cors         OK       2 finding(s), 0.33s
+  php          OK       1 finding(s), 0.51s
+  ps           OK       6 finding(s), 1.1s
+
+FINDINGS (sorted by severity)
+==========================================================================
+[CRIT] 1. AWS access key ID in client-side JavaScript
+     id       : SECRET-AWS-ACCESS-KEY  (javascript, module jscheck)
+     url      : https://demo.corp.example/static/app.js
+     evidence : pattern /\b(AKIA|ASIA)[0-9A-Z]{16}\b.../ matched A***
+     fix      : Remove the secret from the bundle, move the call behind your backend, and rotate the credential. Read-only AWS keys can still enumerate S3 buckets and IAM policies.
+     ref      : https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password
+     cwe/cvss : CWE-798 / 9.1
+
+[HIGH] 2. HTTP is served without redirecting to HTTPS
+     id       : REDIRECT-MISSING  (headers, module python-core)
+     url      : http://demo.corp.example/
+     evidence : GET http://demo.corp.example/ returned 200 directly over plain HTTP (no Location header).
+     fix      : Redirect all plain-HTTP traffic to HTTPS with a 301, and enable HSTS so browsers never try HTTP again.
+     ref      : https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
+     cwe/cvss : CWE-319 / 7.4
+
+[MED ] 3. Cookie 'session' has no SameSite attribute.
+     id       : COOKIE-NO-SAMESITE  (cookies, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
+     fix      : Add SameSite=Lax (or Strict) to limit cross-site sending.
+     ref      : https://owasp.org/www-answer/owasp-top-10-2021/
+     cwe/cvss : CWE-1275 / 4.3
+
+[MED ] 4. Cookie 'session' is readable from JavaScript (no HttpOnly).
+     id       : COOKIE-NO-HTTPONLY  (cookies, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600
+     fix      : Add HttpOnly so XSS cannot steal the session cookie.
+     ref      : https://owasp.org/www-answer/owasp-top-10-2021/
+     cwe/cvss : CWE-1004 / 4.3
+
+[MED ] 5. Directory listing is enabled
+     id       : DIR-LISTING  (exposure, module python-core)
+     url      : https://demo.corp.example/images/
+     evidence : Apache auto-index page returned HTTP 200 and lists files (signature: 'Index of /').
+     fix      : Disable auto-indexing: nginx 'autoindex off;', Apache 'Options -Indexes', IIS 'Directory Browsing: disabled'.
+     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
+     cwe/cvss : CWE-548 / 5.3
+
+[MED ] 6. sitemap.xml exposes administrative or backup URLs
+     id       : SITEMAP-SENSITIVE  (exposure, module robots)
+     url      : https://demo.corp.example/robots.txt
+     evidence : http://demo.corp.example/admin/users
+     fix      : Remove internal URLs from the public sitemap.
+     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
+     cwe/cvss : CWE-538 / 5.3
+
+[MED ] 7. Missing Content-Security-Policy header
+     id       : HDR-CSP  (headers, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover.
+     fix      : Send a Content-Security-Policy such as default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'. Deploy in report-only mode first.
+     ref      : https://owasp.org/www-project-secure-headers/#content-security-policy
+     cwe/cvss : CWE-693 / 5.3
+
+[MED ] 8. JavaScript source map is publicly accessible
+     id       : JSMAP-EXPOSED  (javascript, module jscheck)
+     url      : https://demo.corp.example/static/app.js.map
+     evidence : HTTP 200 source map (86 bytes, 1 sources), e.g. webpack:///./src/main.ts
+     fix      : Publish maps only to your error-tracking backend (Sentry upload) and keep them out of the web root, or gate them behind authentication. Source maps reveal original code comments, internal API paths and sometimes secrets.
+     ref      : https://web.dev/articles/source-maps
+     cwe/cvss : CWE-540 / 5.3
+
+[LOW ] 9. Verbose server header reveals software version
+     id       : BANNER-SERVER  (banner, module python-core)
+     url      : https://demo.corp.example/
+     evidence : server: Apache/2.4.49 (Debian)
+     fix      : Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.
+     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
+     cwe/cvss : CWE-200 / 5.3
+
+[LOW ] 10. Verbose x-powered-by header reveals software version
+     id       : BANNER-X-POWERED-BY  (banner, module python-core)
+     url      : https://demo.corp.example/
+     evidence : x-powered-by: PHP/7.4.3
+     fix      : Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.
+     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
+     cwe/cvss : CWE-200 / 5.3
+
+[LOW ] 11. robots.txt advertises a sensitive path (admin interface)
+     id       : ROBOTS-DISCLOSE-DISALLOW  (exposure, module robots)
+     url      : https://demo.corp.example/robots.txt
+     evidence : User-agent: * / DISALLOW: /admin/
+     fix      : Treat robots.txt as public. Remove the entry and rely on authentication; assume every listed path is known to attackers.
+     ref      : https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration
+     cwe/cvss : CWE-538 / 5.3
+
+[LOW ] 12. Missing Referrer-Policy header
+     id       : HDR-REFERRER  (headers, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'referrer-policy' header. Full URLs (including tokens in query strings) leak to third parties through the Referer header.
+     fix      : Send Referrer-Policy: strict-origin-when-cross-origin.
+     ref      : https://owasp.org/www-project-secure-headers/#referrer-policy
+     cwe/cvss : CWE-200 / 3.1
+
+[LOW ] 13. Missing X-Content-Type-Options: nosniff
+     id       : HDR-XCTO  (headers, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'x-content-type-options' header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script.
+     fix      : Send X-Content-Type-Options: nosniff.
+     ref      : https://owasp.org/www-project-secure-headers/#x-content-type-options
+     cwe/cvss : CWE-693 / 3.7
+
+[LOW ] 14. Missing X-Frame-Options header
+     id       : HDR-XFO  (headers, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'x-frame-options' header. The page can be framed by a third party, enabling clickjacking.
+     fix      : Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent.
+     ref      : https://owasp.org/www-project-secure-headers/#x-frame-options
+     cwe/cvss : CWE-1021 / 4.3
+
+[INFO] 15. Administrative port open: 22 (SSH)
+     id       : PORT-22  (exposure, module portcheck)
+     url      : demo.corp.example:22
+     evidence : TCP connect succeeded on port 22; banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  
+     fix      : Restrict port 22 to trusted networks with a firewall, or bind the service to localhost.
+     cwe/cvss : CWE-284 / -
+
+[INFO] 16. Administrative port open: 8080 (HTTP proxy/app)
+     id       : PORT-8080  (exposure, module portcheck)
+     url      : demo.corp.example:8080
+     evidence : TCP connect succeeded on port 8080
+     fix      : Restrict port 8080 to trusted networks with a firewall, or bind the service to localhost.
+     cwe/cvss : CWE-284 / -
+
+[INFO] 17. Administrative port open: 8443 (HTTPS app)
+     id       : PORT-8443  (exposure, module portcheck)
+     url      : demo.corp.example:8443
+     evidence : TCP connect succeeded on port 8443
+     fix      : Restrict port 8443 to trusted networks with a firewall, or bind the service to localhost.
+     cwe/cvss : CWE-284 / -
+
+[INFO] 18. No /.well-known/security.txt (no published security contact)
+     id       : SECURITYTXT-MISSING  (exposure, module robots)
+     url      : https://demo.corp.example/robots.txt
+     evidence : GET /.well-known/security.txt did not return a valid file
+     fix      : Publish an RFC 9116 security.txt so researchers can report issues.
+     ref      : https://www.rfc-editor.org/rfc/rfc9116
+
+[INFO] 19. Missing Permissions-Policy header
+     id       : HDR-PERMISSIONS  (headers, module python-core)
+     url      : https://demo.corp.example/
+     evidence : Response 200 has no 'permissions-policy' header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content.
+     fix      : Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=().
+     ref      : https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
+     cwe/cvss : CWE-693 / 2.0
+
+[INFO] 20. Highly variable response times
+     id       : TIMING-UNSTABLE  (timing, module timing)
+     url      : https://demo.corp.example/
+     evidence : TTFB jitter 71% over 3 samples (mean 412.3 ms, p95 690.1 ms)
+     fix      : Investigate rate limiting, WAF, load balancing or a time-based side channel in authentication logic.
+     ref      : https://owasp.org/www-community/attacks/Timing_attack
+     cwe/cvss : CWE-208 / -
+
+--------------------------------------------------------------------------
+DISCLAIMER
+This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.
+
+Made by mrdineshpathro | https://github.com/mrdineshpathro
+Instagram: https://www.instagram.com/mr_dineshpatro | Buy Me a Coffee: buymeacoffee.com/mrdineshpathro

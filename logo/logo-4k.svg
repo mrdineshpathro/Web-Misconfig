@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"
+     width="4096" height="4096" role="img"
+     aria-label="Web Misconfiguration Scanner logo by mrdineshpathro">
+  <defs>
+    <linearGradient id="ring40961" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00FF9C"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+    <linearGradient id="shield40961" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00FF9C" stop-opacity="0.10"/>
+    </linearGradient>
+    <radialGradient id="glow40961" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#00FF9C" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#00FF9C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft40961" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="196" fill="#0A1220"/><rect x="8" y="8" width="1008" height="1008" rx="190" fill="none" stroke="#00D4FF" stroke-opacity="0.18" stroke-width="3"/>
+  <circle cx="430" cy="400" r="197.79999999999998" fill="url(#glow40961)"/>
+  <g fill="none" stroke="#00D4FF" stroke-opacity="0.55" stroke-width="4.3">
+  <circle cx="430" cy="400" r="144.48"/>
+  <ellipse cx="430" cy="400" rx="55.04" ry="144.48"/>
+  <ellipse cx="430" cy="400" rx="107.5" ry="144.48"/>
+  <line x1="285.52" y1="400" x2="574.48" y2="400"/>
+  <path d="M 299.28 324.32 Q 430 372.48 560.72 324.32"/>
+  <path d="M 299.28 475.68 Q 430 427.52 560.72 475.68"/>
+  </g>
+  <path d="M 337.12 320.88 L 522.88 320.88 L 522.88 420.64 Q 522.88 501.48 430 544.48 Q 337.12 501.48 337.12 420.64 Z" fill="url(#shield40961)" stroke="#00FF9C" stroke-width="6.02" stroke-linejoin="round" stroke-opacity="0.95"/>
+  <line x1="559.0" y1="529.0" x2="660.48" y2="630.48" stroke="url(#ring40961)" stroke-width="53.32" stroke-linecap="round"/>
+  <circle cx="430" cy="400" r="190.92" fill="none" stroke="url(#ring40961)" stroke-width="29.24"/>
+  <polyline points="350.88,346.68 414.52,394.84 350.88,443.0" fill="none" stroke="#00FF9C" stroke-width="18.919999999999998" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="428.28" y="422.36" width="82.56" height="17.2" rx="8.6" fill="#00FF9C"/>
+  <text x="512" y="806" text-anchor="middle" font-family="'DejaVu Sans','Segoe UI',Arial,Helvetica,sans-serif" font-size="86"
+        font-weight="800" letter-spacing="2" fill="#EAF6FF">WEB MISCONFIG</text>
+  <text x="512" y="900" text-anchor="middle" font-family="'DejaVu Sans','Segoe UI',Arial,Helvetica,sans-serif" font-size="86"
+        font-weight="800" letter-spacing="14" fill="#00FF9C">SCANNER</text>
+  <text x="512" y="962" text-anchor="middle" font-family="'DejaVu Sans Mono','Courier New',monospace" font-size="34"
+        fill="#00D4FF" letter-spacing="1">by mrdineshpathro</text>
+</svg>
