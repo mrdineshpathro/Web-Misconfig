@@ -857,6 +857,19 @@ open decisions. What v2.0.0 shipped from that plan is marked **DONE** there.
 > intrusive checks, gated behind a signed `--authz-file`). v1's entire feature
 > set stays Tier A — nothing got louder.
 
+### 🔧 Kali Linux tools — planned, not bolted on
+
+A separate track consumes Kali's **read-only** tools as evidence, never as a
+vulnerability scanner: `nmap` and `sslscan` would *corroborate* findings we
+already make (upgrading them to `certain`, with the raw XML attached), and
+`nmap -sn` would only ever *propose* targets for you to approve. `sqlmap`,
+`nikto`, `gobuster` and `hydra` are deliberately **not** on the list — this
+tool has to stay runnable on production.
+
+📘 **[docs/KALI-INTEGRATION-PLAN.md](docs/KALI-INTEGRATION-PLAN.md)** — the
+30-day plan: tool classification, `wmscore/kali/` adapters, frozen argv
+allow-lists, disagreement reporting and the definition of done.
+
 ---
 
 ## 🧩 Write your own module (JSON contract)

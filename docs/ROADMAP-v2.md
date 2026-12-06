@@ -435,3 +435,28 @@ A release only ships when **all** of these hold:
 *Everything above is a proposal — pick the cut line and the next release starts.*
 
 </div>
+
+---
+
+## 6. Kali Linux integration (post-2.0 track)
+
+A separate, additive track: consume Kali's read-only tools as **evidence and
+corroboration**, never as a vulnerability scanner.
+
+| Phase | Ships | Effort |
+|:--|:--|--:|
+| K1 · Foundation | `--kali` (nmap + sslscan/openssl waterfall), frozen argv allow-list, parsers, raw XML in evidence, `--list-kali` | 12 d |
+| K2 · Discipline | disagreement findings, `nmap -sn` discovery → *proposed* targets, `whatweb` fingerprint | 10 d |
+| K3 · Proof-of-absence | "no additional open TCP ports" verified by nmap, `testssl.sh` grading | 8 d |
+
+**Hard rules:** only class 1 (corroborator) and class 2 (discovery) tools exist
+in the registry; `sqlmap`/`nikto`/`gobuster`/`hydra`/`msf` are **not
+integrators** and can never be reached by any flag. Frozen argv per profile,
+`shell=False` enforced by test, gentle timings (`-T2/-T3`, no UDP), scope
+checked before every tool run, and every skipped tool reported with the apt
+command that would enable it.
+
+📘 **Full plan: [KALI-INTEGRATION-PLAN.md](KALI-INTEGRATION-PLAN.md)** — tool
+classification table, `wmscore/kali/` layout, reconciliation rules (including
+how disagreements are surfaced), CLI surface, CI strategy, not-doing list and
+the definition of done.
