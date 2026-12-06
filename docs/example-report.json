@@ -1,0 +1,570 @@
+{
+  "tool": "Web Misconfiguration Scanner",
+  "version": "1.0.0",
+  "author": "mrdineshpathro",
+  "generated_at": "2026-12-06T09:12:49Z",
+  "target": {
+    "url": "https://demo.corp.example/",
+    "scheme": "https",
+    "host": "demo.corp.example",
+    "port": 443
+  },
+  "authorization": "confirmed via --i-have-permission by operator",
+  "risk_score": 88,
+  "grade": "F",
+  "summary": {
+    "critical": 1,
+    "high": 1,
+    "medium": 6,
+    "low": 6,
+    "info": 6
+  },
+  "stats": {
+    "requests": 63,
+    "errors": 0,
+    "bytes": 184320
+  },
+  "duration_seconds": 4.83,
+  "modules": [
+    {
+      "name": "python-core",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.62,
+      "finding_count": 4,
+      "finding_ids": [],
+      "data": {
+        "checks": [
+          "headers",
+          "cookies",
+          "redirect",
+          "directory-listing",
+          "server-banner"
+        ]
+      }
+    },
+    {
+      "name": "tlscheck",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.41,
+      "finding_count": 3,
+      "finding_ids": [
+        "TLS-CERT-EXPIRING",
+        "TLS-CERT-WEAK-KEY"
+      ],
+      "data": {
+        "host": "demo.corp.example",
+        "port": 443,
+        "negotiated": "TLSv1.3",
+        "certificate": {
+          "days_left": 21,
+          "self_signed": false,
+          "key_bits": 1024,
+          "sig_alg": "sha256WithRSAEncryption",
+          "sans": [
+            "demo.corp.example",
+            "www.demo.corp.example"
+          ]
+        }
+      }
+    },
+    {
+      "name": "pathfinder",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 1.92,
+      "finding_count": 4,
+      "finding_ids": [
+        "PATH-GIT-HEAD",
+        "PATH-ENV",
+        "PATH-BACKUP-ZIP",
+        "PATH-SERVER-STATUS"
+      ],
+      "data": {
+        "probed": 45,
+        "exposed": 4,
+        "soft404_detected": false,
+        "threads": 16
+      }
+    },
+    {
+      "name": "timing",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.014,
+      "finding_count": 7,
+      "finding_ids": [
+        "HDR-CSP",
+        "HDR-XFO",
+        "HDR-XCTO",
+        "HDR-REFERRER",
+        "HDR-PERMISSIONS",
+        "REDIRECT-MISSING",
+        "TIMING-UNSTABLE"
+      ],
+      "data": {
+        "ok": true,
+        "target": "http://demo.corp.example",
+        "data": {
+          "samples": 3,
+          "successful": 3,
+          "mean_ttfb_us": 3766,
+          "mean_ttfb_ms": 3.76,
+          "p95_ttfb_us": 9080,
+          "p95_ttfb_ms": 9.08,
+          "jitter_ms": 3.79,
+          "tls_version": "",
+          "status": 200,
+          "server": "apache/2.4.49 (debian)"
+        }
+      }
+    },
+    {
+      "name": "portcheck",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.013,
+      "finding_count": 3,
+      "finding_ids": [
+        "PORT-22",
+        "PORT-8080",
+        "PORT-8443"
+      ],
+      "data": {
+        "ok": true,
+        "target": "demo.corp.example",
+        "data": {
+          "host": "demo.corp.example",
+          "resolved": "demo.corp.example",
+          "ports_scanned": 25,
+          "timeout_ms": 2500
+        },
+        "ports": [
+          {
+            "port": 22,
+            "open": true,
+            "rtt_ms": 9.5,
+            "banner": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  "
+          },
+          {
+            "port": 8080,
+            "open": true,
+            "rtt_ms": 0.1,
+            "banner": ""
+          },
+          {
+            "port": 8443,
+            "open": true,
+            "rtt_ms": 0.1,
+            "banner": ""
+          }
+        ],
+        "open_count": 3
+      }
+    },
+    {
+      "name": "jscheck",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.134,
+      "finding_count": 2,
+      "finding_ids": [
+        "JSMAP-EXPOSED",
+        "SECRET-AWS-ACCESS-KEY"
+      ],
+      "data": {
+        "ok": true,
+        "target": "http://demo.corp.example/",
+        "data": {
+          "scripts": [
+            {
+              "url": "http://demo.corp.example/static/app.js",
+              "bytes": 102
+            }
+          ],
+          "maps": [
+            {
+              "url": "http://demo.corp.example/static/app.js.map",
+              "script": "http://demo.corp.example/static/app.js",
+              "sources": 1,
+              "discovered_via": "sourceMappingURL"
+            }
+          ],
+          "secret_hits": 1
+        }
+      }
+    },
+    {
+      "name": "robots",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.031,
+      "finding_count": 4,
+      "finding_ids": [
+        "ROBOTS-DISCLOSE-DISALLOW",
+        "ROBOTS-DISCLOSE-DISALLOW",
+        "SITEMAP-SENSITIVE",
+        "SECURITYTXT-MISSING"
+      ],
+      "data": {
+        "data": {
+          "paths": [
+            {
+              "agent": "*",
+              "kind": "disallow",
+              "path": "/admin/"
+            },
+            {
+              "agent": "*",
+              "kind": "disallow",
+              "path": "/backup/"
+            }
+          ],
+          "robots_status": "200",
+          "security_txt": {},
+          "sitemaps": [
+            {
+              "entries": 2,
+              "off_host": 0,
+              "sensitive_hits": [
+                "http://demo.corp.example/admin/users"
+              ],
+              "url": "http://demo.corp.example/sitemap.xml"
+            }
+          ]
+        },
+        "ok": true,
+        "target": "http://demo.corp.example/"
+      }
+    },
+    {
+      "name": "cors",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.33,
+      "finding_count": 2,
+      "finding_ids": [
+        "CORS-REFLECTED-ORIGIN",
+        "CORS-MISSING-VARY"
+      ],
+      "data": {
+        "preflight_supported": true
+      }
+    },
+    {
+      "name": "php",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 0.51,
+      "finding_count": 1,
+      "finding_ids": [
+        "PHPINFO-PHPINFO"
+      ],
+      "data": {
+        "php_version": "8.2.18",
+        "curl_available": true,
+        "expose_php": true
+      }
+    },
+    {
+      "name": "ps",
+      "ok": true,
+      "skipped": false,
+      "reason": "",
+      "duration": 1.1,
+      "finding_count": 6,
+      "finding_ids": [
+        "HDR-CSP",
+        "HDR-HSTS",
+        "HDR-XFO",
+        "HDR-XCTO",
+        "HDR-REFERRER",
+        "HDR-PERMISSIONS"
+      ],
+      "data": {
+        "pwsh_version": "7.4.2",
+        "status": 200,
+        "final_url": "https://demo.corp.example/",
+        "header_count": 11,
+        "server": "nginx/1.18.0"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "SECRET-AWS-ACCESS-KEY",
+      "title": "AWS access key ID in client-side JavaScript",
+      "severity": "critical",
+      "category": "javascript",
+      "url": "https://demo.corp.example/static/app.js",
+      "evidence": "pattern /\\b(AKIA|ASIA)[0-9A-Z]{16}\\b.../ matched A***",
+      "remediation": "Remove the secret from the bundle, move the call behind your backend, and rotate the credential. Read-only AWS keys can still enumerate S3 buckets and IAM policies.",
+      "reference": "https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password",
+      "module": "jscheck",
+      "cwe": "CWE-798",
+      "cvss": 9.1
+    },
+    {
+      "id": "REDIRECT-MISSING",
+      "title": "HTTP is served without redirecting to HTTPS",
+      "severity": "high",
+      "category": "headers",
+      "url": "http://demo.corp.example/",
+      "evidence": "GET http://demo.corp.example/ returned 200 directly over plain HTTP (no Location header).",
+      "remediation": "Redirect all plain-HTTP traffic to HTTPS with a 301, and enable HSTS so browsers never try HTTP again.",
+      "reference": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+      "module": "python-core",
+      "cwe": "CWE-319",
+      "cvss": 7.4
+    },
+    {
+      "id": "COOKIE-NO-SAMESITE",
+      "title": "Cookie 'session' has no SameSite attribute.",
+      "severity": "medium",
+      "category": "cookies",
+      "url": "https://demo.corp.example/",
+      "evidence": "Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600",
+      "remediation": "Add SameSite=Lax (or Strict) to limit cross-site sending.",
+      "reference": "https://owasp.org/www-answer/owasp-top-10-2021/",
+      "module": "python-core",
+      "cwe": "CWE-1275",
+      "cvss": 4.3
+    },
+    {
+      "id": "COOKIE-NO-HTTPONLY",
+      "title": "Cookie 'session' is readable from JavaScript (no HttpOnly).",
+      "severity": "medium",
+      "category": "cookies",
+      "url": "https://demo.corp.example/",
+      "evidence": "Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600",
+      "remediation": "Add HttpOnly so XSS cannot steal the session cookie.",
+      "reference": "https://owasp.org/www-answer/owasp-top-10-2021/",
+      "module": "python-core",
+      "cwe": "CWE-1004",
+      "cvss": 4.3
+    },
+    {
+      "id": "DIR-LISTING",
+      "title": "Directory listing is enabled",
+      "severity": "medium",
+      "category": "exposure",
+      "url": "https://demo.corp.example/images/",
+      "evidence": "Apache auto-index page returned HTTP 200 and lists files (signature: 'Index of /').",
+      "remediation": "Disable auto-indexing: nginx 'autoindex off;', Apache 'Options -Indexes', IIS 'Directory Browsing: disabled'.",
+      "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+      "module": "python-core",
+      "cwe": "CWE-548",
+      "cvss": 5.3
+    },
+    {
+      "id": "SITEMAP-SENSITIVE",
+      "title": "sitemap.xml exposes administrative or backup URLs",
+      "severity": "medium",
+      "category": "exposure",
+      "url": "https://demo.corp.example/robots.txt",
+      "evidence": "http://demo.corp.example/admin/users",
+      "remediation": "Remove internal URLs from the public sitemap.",
+      "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+      "module": "robots",
+      "cwe": "CWE-538",
+      "cvss": 5.3
+    },
+    {
+      "id": "HDR-CSP",
+      "title": "Missing Content-Security-Policy header",
+      "severity": "medium",
+      "category": "headers",
+      "url": "https://demo.corp.example/",
+      "evidence": "Response 200 has no 'content-security-policy' header. No CSP means the browser will execute any injected script, turning XSS into full account takeover.",
+      "remediation": "Send a Content-Security-Policy such as default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'. Deploy in report-only mode first.",
+      "reference": "https://owasp.org/www-project-secure-headers/#content-security-policy",
+      "module": "python-core",
+      "cwe": "CWE-693",
+      "cvss": 5.3
+    },
+    {
+      "id": "JSMAP-EXPOSED",
+      "title": "JavaScript source map is publicly accessible",
+      "severity": "medium",
+      "category": "javascript",
+      "url": "https://demo.corp.example/static/app.js.map",
+      "evidence": "HTTP 200 source map (86 bytes, 1 sources), e.g. webpack:///./src/main.ts",
+      "remediation": "Publish maps only to your error-tracking backend (Sentry upload) and keep them out of the web root, or gate them behind authentication. Source maps reveal original code comments, internal API paths and sometimes secrets.",
+      "reference": "https://web.dev/articles/source-maps",
+      "module": "jscheck",
+      "cwe": "CWE-540",
+      "cvss": 5.3
+    },
+    {
+      "id": "BANNER-SERVER",
+      "title": "Verbose server header reveals software version",
+      "severity": "low",
+      "category": "banner",
+      "url": "https://demo.corp.example/",
+      "evidence": "server: Apache/2.4.49 (Debian)",
+      "remediation": "Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.",
+      "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+      "module": "python-core",
+      "cwe": "CWE-200",
+      "cvss": 5.3
+    },
+    {
+      "id": "BANNER-X-POWERED-BY",
+      "title": "Verbose x-powered-by header reveals software version",
+      "severity": "low",
+      "category": "banner",
+      "url": "https://demo.corp.example/",
+      "evidence": "x-powered-by: PHP/7.4.3",
+      "remediation": "Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.",
+      "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+      "module": "python-core",
+      "cwe": "CWE-200",
+      "cvss": 5.3
+    },
+    {
+      "id": "ROBOTS-DISCLOSE-DISALLOW",
+      "title": "robots.txt advertises a sensitive path (admin interface)",
+      "severity": "low",
+      "category": "exposure",
+      "url": "https://demo.corp.example/robots.txt",
+      "evidence": "User-agent: * / DISALLOW: /admin/",
+      "remediation": "Treat robots.txt as public. Remove the entry and rely on authentication; assume every listed path is known to attackers.",
+      "reference": "https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration",
+      "module": "robots",
+      "cwe": "CWE-538",
+      "cvss": 5.3
+    },
+    {
+      "id": "HDR-REFERRER",
+      "title": "Missing Referrer-Policy header",
+      "severity": "low",
+      "category": "headers",
+      "url": "https://demo.corp.example/",
+      "evidence": "Response 200 has no 'referrer-policy' header. Full URLs (including tokens in query strings) leak to third parties through the Referer header.",
+      "remediation": "Send Referrer-Policy: strict-origin-when-cross-origin.",
+      "reference": "https://owasp.org/www-project-secure-headers/#referrer-policy",
+      "module": "python-core",
+      "cwe": "CWE-200",
+      "cvss": 3.1
+    },
+    {
+      "id": "HDR-XCTO",
+      "title": "Missing X-Content-Type-Options: nosniff",
+      "severity": "low",
+      "category": "headers",
+      "url": "https://demo.corp.example/",
+      "evidence": "Response 200 has no 'x-content-type-options' header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script.",
+      "remediation": "Send X-Content-Type-Options: nosniff.",
+      "reference": "https://owasp.org/www-project-secure-headers/#x-content-type-options",
+      "module": "python-core",
+      "cwe": "CWE-693",
+      "cvss": 3.7
+    },
+    {
+      "id": "HDR-XFO",
+      "title": "Missing X-Frame-Options header",
+      "severity": "low",
+      "category": "headers",
+      "url": "https://demo.corp.example/",
+      "evidence": "Response 200 has no 'x-frame-options' header. The page can be framed by a third party, enabling clickjacking.",
+      "remediation": "Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent.",
+      "reference": "https://owasp.org/www-project-secure-headers/#x-frame-options",
+      "module": "python-core",
+      "cwe": "CWE-1021",
+      "cvss": 4.3
+    },
+    {
+      "id": "PORT-22",
+      "title": "Administrative port open: 22 (SSH)",
+      "severity": "info",
+      "category": "exposure",
+      "url": "demo.corp.example:22",
+      "evidence": "TCP connect succeeded on port 22; banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  ",
+      "remediation": "Restrict port 22 to trusted networks with a firewall, or bind the service to localhost.",
+      "reference": "",
+      "module": "portcheck",
+      "cwe": "CWE-284",
+      "cvss": null
+    },
+    {
+      "id": "PORT-8080",
+      "title": "Administrative port open: 8080 (HTTP proxy/app)",
+      "severity": "info",
+      "category": "exposure",
+      "url": "demo.corp.example:8080",
+      "evidence": "TCP connect succeeded on port 8080",
+      "remediation": "Restrict port 8080 to trusted networks with a firewall, or bind the service to localhost.",
+      "reference": "",
+      "module": "portcheck",
+      "cwe": "CWE-284",
+      "cvss": null
+    },
+    {
+      "id": "PORT-8443",
+      "title": "Administrative port open: 8443 (HTTPS app)",
+      "severity": "info",
+      "category": "exposure",
+      "url": "demo.corp.example:8443",
+      "evidence": "TCP connect succeeded on port 8443",
+      "remediation": "Restrict port 8443 to trusted networks with a firewall, or bind the service to localhost.",
+      "reference": "",
+      "module": "portcheck",
+      "cwe": "CWE-284",
+      "cvss": null
+    },
+    {
+      "id": "SECURITYTXT-MISSING",
+      "title": "No /.well-known/security.txt (no published security contact)",
+      "severity": "info",
+      "category": "exposure",
+      "url": "https://demo.corp.example/robots.txt",
+      "evidence": "GET /.well-known/security.txt did not return a valid file",
+      "remediation": "Publish an RFC 9116 security.txt so researchers can report issues.",
+      "reference": "https://www.rfc-editor.org/rfc/rfc9116",
+      "module": "robots",
+      "cwe": "",
+      "cvss": null
+    },
+    {
+      "id": "HDR-PERMISSIONS",
+      "title": "Missing Permissions-Policy header",
+      "severity": "info",
+      "category": "headers",
+      "url": "https://demo.corp.example/",
+      "evidence": "Response 200 has no 'permissions-policy' header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content.",
+      "remediation": "Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=().",
+      "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy",
+      "module": "python-core",
+      "cwe": "CWE-693",
+      "cvss": 2.0
+    },
+    {
+      "id": "TIMING-UNSTABLE",
+      "title": "Highly variable response times",
+      "severity": "info",
+      "category": "timing",
+      "url": "https://demo.corp.example/",
+      "evidence": "TTFB jitter 71% over 3 samples (mean 412.3 ms, p95 690.1 ms)",
+      "remediation": "Investigate rate limiting, WAF, load balancing or a time-based side channel in authentication logic.",
+      "reference": "https://owasp.org/www-community/attacks/Timing_attack",
+      "module": "timing",
+      "cwe": "CWE-208",
+      "cvss": 0.0
+    }
+  ],
+  "banner": "==========================================\n  WEB MISCONFIGURATION SCANNER\n  Made by: mrdineshpathro\n  GitHub:        https://github.com/mrdineshpathro\n  Instagram:     https://www.instagram.com/mr_dineshpatro\n  Buy Me a Coffee: buymeacoffee.com/mrdineshpathro\n==========================================",
+  "disclaimer": "This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.",
+  "db": "scan_results.db",
+  "scan_id": 17,
+  "started_at": "2026-12-06T09:12:44Z"
+}

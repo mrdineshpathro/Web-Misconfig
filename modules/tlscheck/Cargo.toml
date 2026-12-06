@@ -1,0 +1,22 @@
+[package]
+name = "tlscheck"
+version = "1.0.0"
+edition = "2021"
+description = "TLS/certificate configuration checker for WebMisconfigurationScanner"
+license = "MIT"
+authors = ["mrdineshpathro"]
+
+# No third-party crates: the tool must build offline on a fresh Kali system
+# (`cargo build --release` or plain `rustc -O`). The TLS prober is a
+# self-contained ClientHello implementation, so nothing is fetched from
+# crates.io and the build works without network access.
+
+[[bin]]
+name = "tlscheck"
+path = "tlscheck.rs"
+
+[profile.release]
+opt-level = 2
+strip = true
+lto = true
+panic = "abort"

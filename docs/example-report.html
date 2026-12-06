@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Misconfiguration Report - demo.corp.example</title>
+<style>
+  :root { --navy:#0a1220; --navy2:#0f1b2d; --line:#1e3350;
+           --green:#00ff9c; --cyan:#00d4ff; --text:#dbe9f6; --muted:#8aa0b6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--navy); color:var(--text);
+         font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+  header.hero { display:flex; gap:22px; align-items:center; flex-wrap:wrap;
+       border:1px solid var(--line); border-radius:18px; padding:22px;
+       background:linear-gradient(125deg,#0f1f33,#0a1220 60%); }
+  header.hero svg { width:118px; height:118px; flex:0 0 auto; }
+  h1 { font-size:1.55rem; margin:0 0 4px; letter-spacing:.5px; }
+  .sub { color:var(--muted); font-size:.9rem; }
+  .sub a { color:var(--cyan); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+           gap:16px; margin:22px 0; }
+  .panel { border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+            background:var(--navy2); }
+  .panel h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:1.4px;
+               color:var(--muted); margin:0 0 10px; }
+  .score { font-size:2.6rem; font-weight:800; line-height:1; color:#ff3b5c; }
+  .grade { font-size:.95rem; color:var(--muted); }
+  .bar-row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:.85rem; }
+  .bar-label { width:70px; color:var(--muted); text-transform:capitalize; }
+  .bar-track { flex:1; height:9px; background:#0b1727; border-radius:6px; overflow:hidden; }
+  .bar-fill { display:block; height:100%; border-radius:6px; }
+  .bar-num { width:26px; text-align:right; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  td { padding:6px 4px; border-bottom:1px solid #132239; vertical-align:top; }
+  .ok { color:var(--green); } .warn { color:#ffc857; } .bad { color:#ff6b6b; }
+  .card { border:1px solid var(--line); border-left:4px solid var(--c,#8aa0b6);
+           border-radius:12px; padding:16px 18px; margin:14px 0;
+           background:var(--navy2); }
+  .card[data-sev=critical] { --c:#ff3b5c; } .card[data-sev=high] { --c:#ff6b6b; }
+  .card[data-sev=medium] { --c:#ffc857; } .card[data-sev=low] { --c:#00d4ff; }
+  .card[data-sev=info] { --c:#8aa0b6; }
+  .card header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .card h3 { font-size:1rem; margin:0; flex:1 1 320px; }
+  .badge { font-size:.68rem; font-weight:800; letter-spacing:1px; padding:3px 8px;
+            border-radius:999px; color:var(--c); border:1px solid var(--c); }
+  .chip { font-size:.68rem; color:var(--muted); border:1px solid var(--line);
+           padding:2px 8px; border-radius:999px; }
+  .url { font-family:"DejaVu Sans Mono",monospace; font-size:.8rem;
+          color:var(--cyan); word-break:break-all; margin:8px 0; }
+  dl { display:grid; grid-template-columns:120px 1fr; gap:6px 14px; margin:12px 0 0; }
+  dt { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.6px; }
+  dd { margin:0; font-size:.9rem; }
+  code { font-family:"DejaVu Sans Mono",monospace; font-size:.82rem;
+          background:#0b1727; padding:2px 6px; border-radius:5px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 6px; }
+  .filters button { background:var(--navy2); color:var(--text); border:1px solid var(--line);
+       border-radius:999px; padding:6px 14px; cursor:pointer; font-size:.82rem; }
+  .filters button.active { border-color:var(--green); color:var(--green); }
+  footer { margin-top:38px; border-top:1px solid var(--line); padding-top:18px;
+            color:var(--muted); font-size:.8rem; }
+  pre.banner { background:#081120; border:1px solid var(--line); border-radius:12px;
+       padding:14px 16px; overflow:auto; color:var(--green);
+       font-family:"DejaVu Sans Mono",monospace; font-size:.78rem; }
+  @media print { body { background:#fff; color:#111; }
+    .panel,.card,header.hero { background:#fff; border-color:#ccc; }
+    .filters { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"
+     width="1024" height="1024" role="img"
+     aria-label="Web Misconfiguration Scanner logo by mrdineshpathro">
+  <defs>
+    <linearGradient id="ring10240" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00FF9C"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+    <linearGradient id="shield10240" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00FF9C" stop-opacity="0.10"/>
+    </linearGradient>
+    <radialGradient id="glow10240" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#00FF9C" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#00FF9C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft10240" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  
+  <circle cx="452" cy="452" r="230.0" fill="url(#glow10240)"/>
+  <g fill="none" stroke="#00D4FF" stroke-opacity="0.55" stroke-width="5.0">
+  <circle cx="452" cy="452" r="168.0"/>
+  <ellipse cx="452" cy="452" rx="64.0" ry="168.0"/>
+  <ellipse cx="452" cy="452" rx="125.0" ry="168.0"/>
+  <line x1="284.0" y1="452" x2="620.0" y2="452"/>
+  <path d="M 300.0 364.0 Q 452 420.0 604.0 364.0"/>
+  <path d="M 300.0 540.0 Q 452 484.0 604.0 540.0"/>
+  </g>
+  <path d="M 344.0 360.0 L 560.0 360.0 L 560.0 476.0 Q 560.0 570.0 452 620.0 Q 344.0 570.0 344.0 476.0 Z" fill="url(#shield10240)" stroke="#00FF9C" stroke-width="7.0" stroke-linejoin="round" stroke-opacity="0.95"/>
+  <line x1="602.0" y1="602.0" x2="720.0" y2="720.0" stroke="url(#ring10240)" stroke-width="62.0" stroke-linecap="round"/>
+  <circle cx="452" cy="452" r="222.0" fill="none" stroke="url(#ring10240)" stroke-width="34.0"/>
+  <polyline points="360.0,390.0 434.0,446.0 360.0,502.0" fill="none" stroke="#00FF9C" stroke-width="22.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="450.0" y="478.0" width="96.0" height="20.0" rx="10.0" fill="#00FF9C"/>
+</svg>
+
+    <div>
+      <h1>Web Misconfiguration Scanner &mdash; Report</h1>
+      <div class="sub">
+        Target <strong>https://demo.corp.example/</strong><br>
+        Generated 2026-12-06T09:12:49Z &middot; v1.0.0<br>
+        by <a href="https://github.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">mrdineshpathro</a>
+        &middot; <a href="https://www.instagram.com/mr_dineshpatro" target="_blank" rel="noreferrer noopener">Instagram</a>
+        &middot; <a href="https://buymeacoffee.com/mrdineshpathro" target="_blank" rel="noreferrer noopener">Buy Me a Coffee</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel"><h2>Risk score</h2>
+      <div class="score">88</div>
+      <div class="grade">out of 100 &middot; grade <strong>F</strong></div>
+    </div>
+    <div class="panel"><h2>Findings</h2>
+      <div class="score" style="color:var(--cyan)">20</div>
+      <div class="grade">1 critical &middot;
+        1 high &middot; 6 medium</div>
+    </div>
+    <div class="panel"><h2>Scan</h2>
+      <div class="grade">
+        Duration 4.83 s<br>
+        Authorization: confirmed via --i-have-permission by operator<br>
+        DB scan id: 17
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel"><h2>Severity distribution</h2><div class="bar-row"><span class="bar-label">critical</span><span class="bar-track"><span class="bar-fill" style="width:16%;background:#ff3b5c"></span></span><span class="bar-num">1</span></div><div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar-fill" style="width:16%;background:#ff6b6b"></span></span><span class="bar-num">1</span></div><div class="bar-row"><span class="bar-label">medium</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#ffc857"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#00d4ff"></span></span><span class="bar-num">6</span></div><div class="bar-row"><span class="bar-label">info</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:#8aa0b6"></span></span><span class="bar-num">6</span></div></div>
+    <div class="panel"><h2>Modules</h2><table><tr><td><code>python-core</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 0.62 s</td></tr><tr><td><code>tlscheck</code></td><td><span class="ok">ok</span> &middot; 3 finding(s), 0.41 s</td></tr><tr><td><code>pathfinder</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 1.92 s</td></tr><tr><td><code>timing</code></td><td><span class="ok">ok</span> &middot; 7 finding(s), 0.014 s</td></tr><tr><td><code>portcheck</code></td><td><span class="ok">ok</span> &middot; 3 finding(s), 0.013 s</td></tr><tr><td><code>jscheck</code></td><td><span class="ok">ok</span> &middot; 2 finding(s), 0.134 s</td></tr><tr><td><code>robots</code></td><td><span class="ok">ok</span> &middot; 4 finding(s), 0.031 s</td></tr><tr><td><code>cors</code></td><td><span class="ok">ok</span> &middot; 2 finding(s), 0.33 s</td></tr><tr><td><code>php</code></td><td><span class="ok">ok</span> &middot; 1 finding(s), 0.51 s</td></tr><tr><td><code>ps</code></td><td><span class="ok">ok</span> &middot; 6 finding(s), 1.1 s</td></tr></table></div>
+  </div>
+
+  <h2 style="font-size:1rem;letter-spacing:1px;margin-top:30px">FINDINGS</h2>
+  <div class="filters">
+    <button class="active" data-f="all">All (20)</button>
+    <button data-f="critical">Critical (1)</button>
+    <button data-f="high">High (1)</button>
+    <button data-f="medium">Medium (6)</button>
+    <button data-f="low">Low (6)</button>
+    <button data-f="info">Info (6)</button>
+  </div>
+  
+      <article class="card" data-sev="critical">
+        <header>
+          <span class="badge" style="--c:#ff3b5c">CRITICAL</span>
+          <h3>AWS access key ID in client-side JavaScript</h3>
+          <span class="chip">javascript</span>
+          <span class="chip">jscheck</span>
+        </header>
+        <p class="url">https://demo.corp.example/static/app.js</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>pattern /\b(AKIA|ASIA)[0-9A-Z]{16}\b.../ matched A***</code></dd>
+          <dt>Remediation</dt><dd>Remove the secret from the bundle, move the call behind your backend, and rotate the credential. Read-only AWS keys can still enumerate S3 buckets and IAM policies.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password" rel="noreferrer noopener" target="_blank">https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password</a></dd>
+          <dt>Identifiers</dt><dd>CWE-798 &middot; CVSS 9.1</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="high">
+        <header>
+          <span class="badge" style="--c:#ff6b6b">HIGH</span>
+          <h3>HTTP is served without redirecting to HTTPS</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">http://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>GET http://demo.corp.example/ returned 200 directly over plain HTTP (no Location header).</code></dd>
+          <dt>Remediation</dt><dd>Redirect all plain-HTTP traffic to HTTPS with a 301, and enable HSTS so browsers never try HTTP again.</dd>
+          <dt>Reference</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" rel="noreferrer noopener" target="_blank">https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html</a></dd>
+          <dt>Identifiers</dt><dd>CWE-319 &middot; CVSS 7.4</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Cookie &#x27;session&#x27; has no SameSite attribute.</h3>
+          <span class="chip">cookies</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600</code></dd>
+          <dt>Remediation</dt><dd>Add SameSite=Lax (or Strict) to limit cross-site sending.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-1275 &middot; CVSS 4.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Cookie &#x27;session&#x27; is readable from JavaScript (no HttpOnly).</h3>
+          <span class="chip">cookies</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Set-Cookie: session=mock-session-id; Path=/; Max-Age=3600</code></dd>
+          <dt>Remediation</dt><dd>Add HttpOnly so XSS cannot steal the session cookie.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-answer/owasp-top-10-2021/" rel="noreferrer noopener" target="_blank">https://owasp.org/www-answer/owasp-top-10-2021/</a></dd>
+          <dt>Identifiers</dt><dd>CWE-1004 &middot; CVSS 4.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Directory listing is enabled</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/images/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Apache auto-index page returned HTTP 200 and lists files (signature: &#x27;Index of /&#x27;).</code></dd>
+          <dt>Remediation</dt><dd>Disable auto-indexing: nginx &#x27;autoindex off;&#x27;, Apache &#x27;Options -Indexes&#x27;, IIS &#x27;Directory Browsing: disabled&#x27;.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
+          <dt>Identifiers</dt><dd>CWE-548 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>sitemap.xml exposes administrative or backup URLs</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">robots</span>
+        </header>
+        <p class="url">https://demo.corp.example/robots.txt</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>http://demo.corp.example/admin/users</code></dd>
+          <dt>Remediation</dt><dd>Remove internal URLs from the public sitemap.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
+          <dt>Identifiers</dt><dd>CWE-538 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>Missing Content-Security-Policy header</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;content-security-policy&#x27; header. No CSP means the browser will execute any injected script, turning XSS into full account takeover.</code></dd>
+          <dt>Remediation</dt><dd>Send a Content-Security-Policy such as default-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;. Deploy in report-only mode first.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#content-security-policy" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#content-security-policy</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="medium">
+        <header>
+          <span class="badge" style="--c:#ffc857">MEDIUM</span>
+          <h3>JavaScript source map is publicly accessible</h3>
+          <span class="chip">javascript</span>
+          <span class="chip">jscheck</span>
+        </header>
+        <p class="url">https://demo.corp.example/static/app.js.map</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>HTTP 200 source map (86 bytes, 1 sources), e.g. webpack:///./src/main.ts</code></dd>
+          <dt>Remediation</dt><dd>Publish maps only to your error-tracking backend (Sentry upload) and keep them out of the web root, or gate them behind authentication. Source maps reveal original code comments, internal API paths and sometimes secrets.</dd>
+          <dt>Reference</dt><dd><a href="https://web.dev/articles/source-maps" rel="noreferrer noopener" target="_blank">https://web.dev/articles/source-maps</a></dd>
+          <dt>Identifiers</dt><dd>CWE-540 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Verbose server header reveals software version</h3>
+          <span class="chip">banner</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>server: Apache/2.4.49 (Debian)</code></dd>
+          <dt>Remediation</dt><dd>Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
+          <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Verbose x-powered-by header reveals software version</h3>
+          <span class="chip">banner</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>x-powered-by: PHP/7.4.3</code></dd>
+          <dt>Remediation</dt><dd>Suppress version details: Apache ServerTokens Prod / ServerSignature Off, nginx server_tokens off, and remove X-Powered-By.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
+          <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>robots.txt advertises a sensitive path (admin interface)</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">robots</span>
+        </header>
+        <p class="url">https://demo.corp.example/robots.txt</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>User-agent: * / DISALLOW: /admin/</code></dd>
+          <dt>Remediation</dt><dd>Treat robots.txt as public. Remove the entry and rely on authentication; assume every listed path is known to attackers.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-top-ten/2017/A6_2017-Security_Misconfiguration</a></dd>
+          <dt>Identifiers</dt><dd>CWE-538 &middot; CVSS 5.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Missing Referrer-Policy header</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;referrer-policy&#x27; header. Full URLs (including tokens in query strings) leak to third parties through the Referer header.</code></dd>
+          <dt>Remediation</dt><dd>Send Referrer-Policy: strict-origin-when-cross-origin.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#referrer-policy" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#referrer-policy</a></dd>
+          <dt>Identifiers</dt><dd>CWE-200 &middot; CVSS 3.1</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Missing X-Content-Type-Options: nosniff</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;x-content-type-options&#x27; header. Browsers may MIME-sniff responses, so an uploaded text file can be executed as script.</code></dd>
+          <dt>Remediation</dt><dd>Send X-Content-Type-Options: nosniff.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#x-content-type-options" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#x-content-type-options</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 3.7</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="low">
+        <header>
+          <span class="badge" style="--c:#00d4ff">LOW</span>
+          <h3>Missing X-Frame-Options header</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;x-frame-options&#x27; header. The page can be framed by a third party, enabling clickjacking.</code></dd>
+          <dt>Remediation</dt><dd>Send X-Frame-Options: DENY (or SAMEORIGIN), and keep CSP frame-ancestors as the modern equivalent.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-project-secure-headers/#x-frame-options" rel="noreferrer noopener" target="_blank">https://owasp.org/www-project-secure-headers/#x-frame-options</a></dd>
+          <dt>Identifiers</dt><dd>CWE-1021 &middot; CVSS 4.3</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>Administrative port open: 22 (SSH)</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">portcheck</span>
+        </header>
+        <p class="url">demo.corp.example:22</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 22; banner: SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10  </code></dd>
+          <dt>Remediation</dt><dd>Restrict port 22 to trusted networks with a firewall, or bind the service to localhost.</dd>
+          
+          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>Administrative port open: 8080 (HTTP proxy/app)</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">portcheck</span>
+        </header>
+        <p class="url">demo.corp.example:8080</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 8080</code></dd>
+          <dt>Remediation</dt><dd>Restrict port 8080 to trusted networks with a firewall, or bind the service to localhost.</dd>
+          
+          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>Administrative port open: 8443 (HTTPS app)</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">portcheck</span>
+        </header>
+        <p class="url">demo.corp.example:8443</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>TCP connect succeeded on port 8443</code></dd>
+          <dt>Remediation</dt><dd>Restrict port 8443 to trusted networks with a firewall, or bind the service to localhost.</dd>
+          
+          <dt>Identifiers</dt><dd>CWE-284 &middot; CVSS -</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>No /.well-known/security.txt (no published security contact)</h3>
+          <span class="chip">exposure</span>
+          <span class="chip">robots</span>
+        </header>
+        <p class="url">https://demo.corp.example/robots.txt</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>GET /.well-known/security.txt did not return a valid file</code></dd>
+          <dt>Remediation</dt><dd>Publish an RFC 9116 security.txt so researchers can report issues.</dd>
+          <dt>Reference</dt><dd><a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noreferrer noopener" target="_blank">https://www.rfc-editor.org/rfc/rfc9116</a></dd>
+          <dt>Identifiers</dt><dd>- &middot; CVSS -</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>Missing Permissions-Policy header</h3>
+          <span class="chip">headers</span>
+          <span class="chip">python-core</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>Response 200 has no &#x27;permissions-policy&#x27; header. Powerful browser features (camera, geolocation, microphone) stay available to embedded content.</code></dd>
+          <dt>Remediation</dt><dd>Send Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=().</dd>
+          <dt>Reference</dt><dd><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy" rel="noreferrer noopener" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy</a></dd>
+          <dt>Identifiers</dt><dd>CWE-693 &middot; CVSS 2.0</dd>
+        </dl>
+      </article>
+      <article class="card" data-sev="info">
+        <header>
+          <span class="badge" style="--c:#8aa0b6">INFO</span>
+          <h3>Highly variable response times</h3>
+          <span class="chip">timing</span>
+          <span class="chip">timing</span>
+        </header>
+        <p class="url">https://demo.corp.example/</p>
+        <dl>
+          <dt>Evidence</dt><dd><code>TTFB jitter 71% over 3 samples (mean 412.3 ms, p95 690.1 ms)</code></dd>
+          <dt>Remediation</dt><dd>Investigate rate limiting, WAF, load balancing or a time-based side channel in authentication logic.</dd>
+          <dt>Reference</dt><dd><a href="https://owasp.org/www-community/attacks/Timing_attack" rel="noreferrer noopener" target="_blank">https://owasp.org/www-community/attacks/Timing_attack</a></dd>
+          <dt>Identifiers</dt><dd>CWE-208 &middot; CVSS -</dd>
+        </dl>
+      </article>
+
+  <h2 style="font-size:1rem;letter-spacing:1px;margin-top:30px">TOOL BANNER</h2>
+  <pre class="banner">==========================================
+  WEB MISCONFIGURATION SCANNER
+  Made by: mrdineshpathro
+  GitHub:        https://github.com/mrdineshpathro
+  Instagram:     https://www.instagram.com/mr_dineshpatro
+  Buy Me a Coffee: buymeacoffee.com/mrdineshpathro
+==========================================</pre>
+
+  <footer>
+    <strong>Disclaimer.</strong> This report was produced by an automated, non-destructive scanner and contains only configuration observations. It is not proof of absence of other vulnerabilities. Scanning must only be performed against systems you own or have explicit written permission to test.<br><br>
+    Made by mrdineshpathro &middot;
+    <a href="https://github.com/mrdineshpathro">GitHub</a> &middot;
+    <a href="https://www.instagram.com/mr_dineshpatro">Instagram</a> &middot;
+    <a href="https://buymeacoffee.com/mrdineshpathro">Buy Me a Coffee</a>
+  </footer>
+</div>
+<script>
+  // Pure client-side severity filter (works offline, no dependencies).
+  const buttons = document.querySelectorAll('.filters button');
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    buttons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const want = btn.dataset.f;
+    document.querySelectorAll('.card').forEach(card => {
+      card.style.display = (want === 'all' || card.dataset.sev === want) ? '' : 'none';
+    });
+  }));
+</script>
+</body>
+</html>
