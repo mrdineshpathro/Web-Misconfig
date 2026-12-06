@@ -127,6 +127,10 @@ func paths() []pathSpec {
 	marker := func(needle string) func([]byte, http.Header) bool {
 		return func(b []byte, h http.Header) bool { return contains(b, needle) }
 	}
+	// regexp confirms: the field is a func, so wrap the compiled patterns.
+	rx := func(pattern *regexp.Regexp) func([]byte, http.Header) bool {
+		return func(b []byte, h http.Header) bool { return pattern.Match(b) }
+	}
 
 	return []pathSpec{
 		{"/.git/HEAD", "Exposed Git repository metadata", "high", gitHead, "git ref or SHA in body"},
@@ -166,9 +170,9 @@ func paths() []pathSpec {
 			marker("Total Accesses"), "Total Accesses"},
 		{"/server-info", "Apache server-info page enabled", "medium",
 			marker("Apache Server Information"), "Apache Server Information"},
-		{"/phpinfo.php", "phpinfo() page exposed", "high", phpinfoTag, "phpinfo() output"},
-		{"/info.php", "phpinfo() page exposed", "high", phpinfoTag, "phpinfo() output"},
-		{"/test.php", "Test PHP page exposed (may run phpinfo)", "medium", phpinfoTag, "phpinfo() output"},
+		{"/phpinfo.php", "phpinfo() page exposed", "high", rx(phpinfoTag), "phpinfo() output"},
+		{"/info.php", "phpinfo() page exposed", "high", rx(phpinfoTag), "phpinfo() output"},
+		{"/test.php", "Test PHP page exposed (may run phpinfo)", "medium", rx(phpinfoTag), "phpinfo() output"},
 		{"/debug.php", "Debug page exposed", "medium",
 			func(b []byte, h http.Header) bool { return phpinfoTag.Match(b) || contains(b, "DEBUG") },
 			"debug output"},

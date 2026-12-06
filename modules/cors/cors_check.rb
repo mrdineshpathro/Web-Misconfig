@@ -36,7 +36,14 @@ ATTACKER_ORIGINS = [
 ].freeze
 
 def read_context
-  raw = $stdin.stat.size.positive? ? $stdin.read : ''
+  # A pipe reports stat.size == 0, so never trust the size: always try to read
+  # (the caller closes stdin after writing). $stdin.read returns '' at EOF and
+  # never blocks on a closed pipe.
+  raw = begin
+    $stdin.tty? ? '' : $stdin.read.to_s
+  rescue StandardError
+    ''
+  end
   raw = ARGV[0].to_s if raw.strip.empty? && ARGV[0]
   ctx = {}
   begin

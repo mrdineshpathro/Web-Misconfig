@@ -12,7 +12,7 @@ Safe · Non-destructive · JSON-contract modules · Reports in TEXT / JSON / HTM
 [![License](https://img.shields.io/badge/license-MIT-00D4FF?style=for-the-badge&labelColor=0A1220)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Kali%20%7C%20Debian-00FF9C?style=for-the-badge&labelColor=0A1220)](#-installation-on-kali-linux)
 [![Python](https://img.shields.io/badge/python-3.9%2B-00D4FF?style=for-the-badge&labelColor=0A1220)](#-requirements)
-[![Tests](https://img.shields.io/badge/tests-43%20passing-00FF9C?style=for-the-badge&labelColor=0A1220)](#-testing)
+[![Tests](https://img.shields.io/badge/tests-43%20unit%20%2B%20CI%20matrix-00FF9C?style=for-the-badge&labelColor=0A1220)](#-testing)
 [![Languages](https://img.shields.io/badge/languages-13-00D4FF?style=for-the-badge&labelColor=0A1220)](#-why-thirteen-languages)
 
 [🚀 Quick start](#-quick-start-60-seconds) ·
@@ -439,8 +439,11 @@ python3 tests/mock_server.py --port 8080 --https-port 8443 &
 python3 main.py -u http://127.0.0.1:8080 --allow-private --i-have-permission
 ```
 
-🤖 **CI** runs on every push: Python 3.9 → 3.12, plus one job per language
-(C, C++, Go, Rust, NASM, Node, Perl, Ruby, PHP, PowerShell) and a lint job.
+🤖 **CI** runs on every push: Python 3.9 → 3.12 (unit tests, a full end-to-end
+scan and the TEXT/JSON/HTML + SQLite artefacts), one build job per compiled
+language (C, C++, Go, Rust, NASM), one contract job per script language
+(Node, Perl, Ruby, PHP, PowerShell) and a lint job. Failures are published as
+`::error::` annotations, so the reason is visible right on the PR.
 
 ---
 

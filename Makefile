@@ -103,7 +103,7 @@ rust: | $(BUILD)
 	@if command -v $(CARGO) >/dev/null 2>&1; then \
 		printf '$(CYAN)[build]$(OFF) %-10s cargo build --release\n' tlscheck; \
 		cd $(MODULES)/tlscheck && $(CARGO) build --quiet --release && \
-		cp -f target/release/tlscheck ../$(BUILD)/tlscheck && \
+		mkdir -p ../../$(BUILD) && cp -f target/release/tlscheck ../../$(BUILD)/tlscheck && \
 		printf '$(GREEN)[ ok  ]$(OFF) %s\n' "$(BUILD)/tlscheck"; \
 	elif command -v $(RUSTC) >/dev/null 2>&1; then \
 		printf '$(CYAN)[build]$(OFF) %-10s rustc -O\n' tlscheck; \

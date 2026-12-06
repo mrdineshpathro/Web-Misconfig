@@ -123,8 +123,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq perl libio-socket-ssl-perl libjson-pp-perl ruby php-cli php-curl
           if [ "${{ matrix.lang }}" = "ps" ]; then
-            # pwsh is available from the Ubuntu universe repo runner images
-            sudo snap install powershell --classic || true
+            # pwsh 7 is preinstalled on GitHub's Ubuntu images; fall back to the
+            # Microsoft package repo only when it is genuinely absent.
+            command -v pwsh >/dev/null 2>&1 || {
+              curl -sSL https://packages.microsoft.com/config/ubuntu/24.04/packages-microsoft-prod.deb -o /tmp/pmc.deb
+              sudo dpkg -i /tmp/pmc.deb
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq powershell
+            }
+            pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
           fi
 
       - name: Start mock target
